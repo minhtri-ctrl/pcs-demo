@@ -1,0 +1,14 @@
+# Dữ liệu báo giá / nhạy cảm — KHÔNG đẩy lên GitHub
+*.xlsx
+*.xls
+*.xlsm
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# clasp (nếu dùng sau này)
+.clasp.json
+.clasprc.json

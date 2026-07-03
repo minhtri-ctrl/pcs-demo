@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      padding:16px;
+      color:#1f2937;
+      background:#f8fafc;
+    }
+    .card{
+      background:#fff;
+      border:1px solid #e5e7eb;
+      border-radius:12px;
+      padding:16px;
+      box-shadow:0 4px 14px rgba(15,23,42,.06);
+    }
+    .title{
+      font-size:18px;
+      font-weight:700;
+      margin-bottom:12px;
+    }
+    .meta{
+      line-height:1.65;
+      font-size:13px;
+      color:#334155;
+      margin-bottom:14px;
+    }
+    .preview-wrap{
+      margin:12px 0 14px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:220px;
+      border:1px dashed #cbd5e1;
+      background:#f8fafc;
+      border-radius:12px;
+      overflow:hidden;
+    }
+    .preview-wrap img{
+      max-width:100%;
+      max-height:220px;
+      object-fit:contain;
+      display:block;
+    }
+    .empty{
+      color:#94a3b8;
+      font-size:13px;
+      text-align:center;
+      padding:24px;
+    }
+    .row{
+      margin-bottom:12px;
+    }
+    .btns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    button{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .primary{ background:#2563eb; color:#fff; }
+    .secondary{ background:#eef2ff; color:#3730a3; }
+    .danger{ background:#fee2e2; color:#991b1b; }
+    .muted{
+      font-size:12px;
+      color:#64748b;
+      margin-top:8px;
+      line-height:1.5;
+    }
+    .status{
+      margin-top:10px;
+      font-size:13px;
+      min-height:20px;
+    }
+    .ok{ color:#15803d; }
+    .err{ color:#b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">Upload ảnh sản phẩm</div>
+
+    <div class="meta">
+      <div><b>Mã đơn hàng:</b> <?= ctx.maDh ?></div>
+      <div><b>Item key:</b> <?= ctx.itemKey ?></div>
+      <div><b>Tên hàng:</b> <?= ctx.tenHang || "-" ?></div>
+      <div><b>Loại HH:</b> <?= ctx.loaiHH || "-" ?></div>
+      <div><b>Mô tả ngắn:</b> <?= ctx.moTaNgan || "-" ?></div>
+      <div><b>Dòng DATA:</b> <?= ctx.row ?></div>
+    </div>
+
+    <div class="row">
+      <input type="file" id="imageFile" accept="image/*">
+    </div>
+
+    <div class="preview-wrap" id="previewWrap">
+      <div class="empty" id="previewEmpty">Chưa có ảnh. Hãy chọn file để upload.</div>
+      <img id="previewImg" src="" alt="preview" style="display:none;">
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="uploadImage()">Upload / Thay ảnh</button>
+      <button class="secondary" onclick="refreshPreview()">Tải lại preview</button>
+      <button class="danger" onclick="clearImage()">Xóa liên kết ảnh</button>
+    </div>
+
+    <div class="muted">
+      Ảnh gốc vẫn được lưu trên Google Drive.<br>
+      Popup này chỉ dùng link preview để hiển thị nhanh hơn.
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+  const CTX = <?= JSON.stringify(ctx) ?>;
+  let LOCAL_PREVIEW_URL = '';
+
+  function setStatus(msg, ok) {
+    const el = document.getElementById('status');
+    el.textContent = msg || '';
+    el.className = 'status ' + (ok ? 'ok' : 'err');
+  }
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function showEmpty() {
+    const img = document.getElementById('previewImg');
+    const empty = document.getElementById('previewEmpty');
+    img.src = '';
+    img.style.display = 'none';
+    if (empty) empty.style.display = 'block';
+  }
+
+  function showImage(src, useCacheBust) {
+    const img = document.getElementById('previewImg');
+    const empty = document.getElementById('previewEmpty');
+
+    if (!src) {
+      showEmpty();
+      return;
+    }
+
+    img.onerror = function() {
+      showEmpty();
+      setStatus('Ảnh đã được lưu nhưng popup không render được link preview này. Hãy đóng mở lại popup hoặc dùng link LH3 để hiển thị ổn định hơn.', false);
+    };
+
+    img.onload = function() {
+      img.style.display = 'block';
+      if (empty) empty.style.display = 'none';
+    };
+
+    let finalSrc = src;
+    if (useCacheBust) {
+      finalSrc = src + (src.includes('?') ? '&' : '?') + 't=' + Date.now();
+    }
+
+    img.src = finalSrc;
+  }
+
+  function refreshPreview() {
+    const fileInput = document.getElementById('imageFile');
+
+    if (fileInput.files && fileInput.files[0]) {
+      if (LOCAL_PREVIEW_URL) {
+        try { URL.revokeObjectURL(LOCAL_PREVIEW_URL); } catch (_) {}
+      }
+      LOCAL_PREVIEW_URL = URL.createObjectURL(fileInput.files[0]);
+      showImage(LOCAL_PREVIEW_URL, false);
+      return;
+    }
+
+    if (LOCAL_PREVIEW_URL) {
+      showImage(LOCAL_PREVIEW_URL, false);
+      return;
+    }
+
+    if (CTX.imageUrl) {
+      showImage(CTX.imageUrl, true);
+      return;
+    }
+
+    showEmpty();
+  }
+
+  async function uploadImage() {
+    try {
+      const fileInput = document.getElementById('imageFile');
+      if (!fileInput.files || !fileInput.files[0]) {
+        setStatus('Hãy chọn file ảnh trước khi upload.', false);
+        return;
+      }
+
+      const f = fileInput.files[0];
+
+      if (LOCAL_PREVIEW_URL) {
+        try { URL.revokeObjectURL(LOCAL_PREVIEW_URL); } catch (_) {}
+      }
+      LOCAL_PREVIEW_URL = URL.createObjectURL(f);
+      showImage(LOCAL_PREVIEW_URL, false);
+
+      setStatus('Đang upload ảnh...', true);
+
+      const base64 = await toBase64(f);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.success) {
+            setStatus((res && res.message) || 'Upload thất bại.', false);
+            return;
+          }
+
+          CTX.imageUrl = (res.data && res.data.imageUrl) ? res.data.imageUrl : '';
+          CTX.driveFileId = (res.data && res.data.fileId) ? res.data.fileId : '';
+
+          // Giữ nguyên preview local để user thấy ngay ảnh vừa upload
+          if (LOCAL_PREVIEW_URL) {
+            showImage(LOCAL_PREVIEW_URL, false);
+          } else {
+            refreshPreview();
+          }
+
+          setStatus('Đã upload ảnh thành công và đã lưu vào Drive.', true);
+        })
+        .withFailureHandler(err => {
+          setStatus((err && err.message) || 'Upload thất bại.', false);
+        })
+        .uploadProductImageForSelectedRow({
+          row: parseInt(CTX.row, 10) || 0,
+          name: f.name,
+          mimeType: f.type,
+          base64: base64
+        });
+
+    } catch (err) {
+      setStatus(err.message || 'Upload thất bại.', false);
+    }
+  }
+
+  function clearImage() {
+    if (!confirm('Xóa liên kết ảnh khỏi DATA? File Drive sẽ được giữ lại để an toàn.')) return;
+
+    setStatus('Đang xóa liên kết ảnh...', true);
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.success) {
+          setStatus((res && res.message) || 'Xóa thất bại.', false);
+          return;
+        }
+
+        CTX.imageUrl = '';
+        CTX.driveFileId = '';
+        document.getElementById('imageFile').value = '';
+
+        if (LOCAL_PREVIEW_URL) {
+          try { URL.revokeObjectURL(LOCAL_PREVIEW_URL); } catch (_) {}
+          LOCAL_PREVIEW_URL = '';
+        }
+
+        showEmpty();
+        setStatus('Đã xóa liên kết ảnh khỏi DATA.', true);
+      })
+      .withFailureHandler(err => {
+        setStatus((err && err.message) || 'Xóa thất bại.', false);
+      })
+      .clearProductImageForSelectedRow({
+        row: parseInt(CTX.row, 10) || 0,
+        deleteDrive: false
+      });
+  }
+
+  refreshPreview();
+</script>
+</body>
+</html>

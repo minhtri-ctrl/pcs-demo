@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yêu Cầu Mua Hàng — Garena Purchasing</title>
+<style>
+:root{
+  --bg:#f0f2f5;--surface:#fff;--surface2:#f8fafc;--border:#e5e9f0;
+  --text:#1e293b;--text2:#475569;--text3:#94a3b8;
+  --blue:#3b82f6;--blue-s:rgba(59,130,246,.1);
+  --green:#22c55e;--green-s:rgba(34,197,94,.1);
+  --red:#ef4444;--red-s:rgba(239,68,68,.1);
+  --yellow:#f59e0b;--yellow-s:rgba(245,158,11,.1);
+  --radius:12px;--radius-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono','Fira Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+
+/* ── Topbar ── */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  height:58px;display:flex;align-items:center;padding:0 24px;gap:12px;
+  position:sticky;top:0;z-index:100;box-shadow:var(--shadow);
+}
+.tb-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px;flex-shrink:0}
+.tb-title{font-weight:700;font-size:15px}
+.tb-step{display:flex;align-items:center;gap:6px;font-size:12px;margin-left:auto}
+.tb-step-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:var(--surface);color:var(--text3);transition:.2s}
+.tb-step-dot.active{border-color:var(--blue);color:var(--blue);background:var(--blue-s)}
+.tb-step-dot.done{border-color:var(--green);color:var(--green);background:var(--green-s)}
+.tb-step-line{width:28px;height:2px;background:var(--border);border-radius:2px;transition:.2s}
+.tb-step-line.done{background:var(--green)}
+
+/* ── Layout ── */
+.page{max-width:1360px;margin:0 auto;padding:24px 20px 60px}
+
+
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.card-title{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px}
+
+/* ── Form ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.3px;display:flex;align-items:center;gap:4px}
+.field input,.field select,.field textarea{height:38px;padding:0 10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);font-size:13.5px;color:var(--text);background:var(--surface);outline:none;transition:.15s;width:100%}
+.field textarea{height:auto;padding:8px 10px;resize:vertical;min-height:60px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-s)}
+.field input.err,.field select.err{border-color:var(--red)!important;box-shadow:0 0 0 3px var(--red-s)!important}
+.field input[readonly]{background:var(--surface2);color:var(--text2);cursor:default}
+.req{color:var(--red)}
+
+/* ── Tooltip ── */
+.tip-wrap{position:relative;display:inline-flex;align-items:center}
+.tip-icon{width:16px;height:16px;border-radius:50%;background:var(--blue-s);color:var(--blue);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(59,130,246,.3);flex-shrink:0;user-select:none}
+.tip-icon:hover+.tip-box,.tip-icon:focus+.tip-box{opacity:1;pointer-events:auto;transform:translateY(0)}
+.tip-box{
+  position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px);
+  background:#1e293b;color:#f1f5f9;font-size:12px;line-height:1.6;
+  padding:10px 14px;border-radius:8px;width:280px;z-index:200;
+  opacity:0;pointer-events:none;transition:.18s;box-shadow:var(--shadow-md);
+  white-space:normal;font-weight:400;
+}
+.tip-box::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#1e293b}
+.tip-box strong{color:#93c5fd;display:block;margin-bottom:4px}
+.tip-box ul{padding-left:14px;margin-top:4px}
+.tip-box li{margin-bottom:3px}
+
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--surface2);border-bottom:2px solid var(--border);padding:9px 10px;text-align:left;font-weight:700;font-size:12px;color:var(--text2);white-space:nowrap}
+tbody td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--blue-s)}
+tbody td input{width:100%;border:1.5px solid transparent;border-radius:6px;padding:5px 8px;font-size:13px;font-family:var(--font);background:transparent;color:var(--text);outline:none;transition:.15s}
+tbody td input:focus{border-color:var(--blue);background:var(--surface);box-shadow:0 0 0 2px var(--blue-s)}
+tbody td input.err{border-color:var(--red)!important;background:var(--red-s)!important}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:36px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text);transition:.15s;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--blue);color:#fff;border-color:transparent}.btn-primary:hover{background:#2563eb}
+.btn-green{background:var(--green);color:#fff;border-color:transparent}.btn-green:hover{background:#16a34a}
+.btn-yellow{background:var(--yellow);color:#fff;border-color:transparent}.btn-yellow:hover{background:#d97706}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text2)}.btn-ghost:hover{background:var(--surface2)}
+.btn-sm{height:30px;padding:0 12px;font-size:12px}
+.btn-icon{width:28px;height:28px;padding:0;border-radius:6px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border);background:transparent;cursor:pointer;color:var(--text3);font-size:14px;transition:.15s}
+.btn-icon:hover{background:var(--red-s);border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── Summary bar ── */
+.summary-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 16px;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border);margin-top:12px}
+.summary-total{font-size:13px;color:var(--text2)}
+.summary-total strong{font-family:var(--mono);font-size:15px;color:var(--blue)}
+
+
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast-item{min-width:260px;max-width:380px;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;color:#fff;box-shadow:var(--shadow-md);animation:slideIn .25s ease;pointer-events:auto}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.toast-ok{background:#16a34a}.toast-err{background:#dc2626}.toast-info{background:#2563eb}
+
+/* ── Success ── */
+#successScreen{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:16px}
+.success-icon{font-size:64px;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.success-code{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--blue);background:var(--blue-s);padding:8px 20px;border-radius:8px}
+
+/* ── Loading ── */
+#loadingOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,.85);z-index:9000;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.spinner{width:40px;height:40px;border:4px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:640px){.topbar{padding:0 14px;height:52px}.page{padding:16px 12px 48px}.card{padding:14px}.form-grid{grid-template-columns:1fr}.tb-step-line{width:16px}}
+
+@media(max-width:640px){
+  html,body{width:100%;overflow-x:hidden}
+  body{font-size:13px}
+  .topbar{
+    height:auto;
+    min-height:56px;
+    padding:8px 10px;
+    gap:9px;
+    align-items:flex-start;
+  }
+  .tb-mark{width:32px;height:32px}
+  .tb-title{font-size:14px;line-height:1.2}
+  .tb-step{
+    flex:1 0 100%;
+    order:2;
+    margin-left:0;
+    justify-content:center;
+    gap:5px;
+  }
+  .tb-step-dot{width:22px;height:22px;font-size:10px}
+  .tb-step-line{width:22px}
+  #stepLabel{
+    flex-basis:100%;
+    text-align:center;
+    margin-left:0!important;
+  }
+  .page{padding:12px 10px 42px}
+  .card{
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:12px;
+  }
+  .card-hd{
+    align-items:flex-start;
+    gap:10px;
+  }
+  .card-title{font-size:13.5px}
+  .guide-banner{
+    padding:13px;
+    border-radius:10px;
+  }
+  .guide-banner-title{font-size:13px}
+  .guide-steps{grid-template-columns:1fr;gap:8px}
+  .guide-lead{font-size:11.5px}
+  .guide-links{flex-direction:column}
+  .guide-link{text-align:center}
+  #guideToggleBtn{
+    left:10px;
+    bottom:10px;
+    padding:7px 12px;
+  }
+  .form-grid{grid-template-columns:1fr;gap:11px}
+  .field input,
+  .field select,
+  .field textarea{
+    min-height:42px;
+    height:auto;
+    font-size:16px;
+  }
+  .field textarea{min-height:82px}
+  .tip-box{
+    position:fixed;
+    left:12px;
+    right:12px;
+    bottom:auto;
+    top:74px;
+    width:auto;
+    transform:none;
+  }
+  .tip-box::after{display:none}
+  .tbl-wrap{
+    overflow:visible;
+    border:0;
+    border-radius:0;
+  }
+  #linesTable{
+    min-width:0!important;
+    width:100%!important;
+    border-collapse:separate!important;
+    border-spacing:0 10px!important;
+  }
+  #linesTable colgroup,
+  #linesTable thead{display:none!important}
+  #linesTable tbody,
+  #linesTable tr,
+  #linesTable td{
+    display:block;
+    width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+  }
+  #linesTable tbody tr{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    box-shadow:var(--shadow);
+    padding:8px 0;
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  #linesTable tbody tr:hover{background:var(--surface)}
+  #linesTable tbody td{
+    border:0!important;
+    padding:7px 12px!important;
+    text-align:left!important;
+  }
+  #linesTable tbody td:not(:empty){
+    display:grid;
+    grid-template-columns:minmax(88px,34%) minmax(0,1fr);
+    gap:10px;
+    align-items:center;
+  }
+  #linesTable tbody td::before{
+    content:attr(data-label);
+    color:var(--text3);
+    font-size:10.5px;
+    font-weight:800;
+    text-transform:uppercase;
+  }
+  #linesTable tbody td[data-label=""],
+  #linesTable tbody td[data-label=" "]{
+    display:block!important;
+  }
+  #linesTable tbody td[data-label=""]::before,
+  #linesTable tbody td[data-label=" "]::before{
+    display:none!important;
+  }
+  #linesTable tbody td input{
+    min-height:40px;
+    font-size:16px;
+    background:var(--surface2);
+    border-color:var(--border);
+  }
+  #linesTable .btn-icon{
+    width:100%;
+    height:34px;
+    border-radius:8px;
+  }
+  .summary-bar{
+    align-items:stretch;
+    padding:12px;
+  }
+  .summary-bar>div:last-child{
+    width:100%;
+    display:grid!important;
+    grid-template-columns:1fr 1fr;
+  }
+  .btn{
+    min-height:38px;
+    height:auto;
+    justify-content:center;
+    text-align:center;
+    white-space:normal;
+    line-height:1.25;
+  }
+  #step1>div:last-child,
+  #step2>div:last-child{
+    align-items:stretch!important;
+  }
+  #step1>div:last-child .btn,
+  #step2>div:last-child .btn{
+    width:100%;
+  }
+  #toast{
+    left:10px;
+    right:10px;
+    bottom:10px;
+  }
+  .toast-item{
+    min-width:0;
+    max-width:none;
+    width:100%;
+  }
+  #loadingOverlay{padding:20px;text-align:center}
+  #successScreen{padding-left:14px;padding-right:14px}
+}
+
+/* ── Guide banner ── */
+.guide-banner{
+  background:linear-gradient(135deg,#eff6ff,#f5f3ff);
+  border:1px solid #c7d7fd;border-radius:var(--radius);
+  padding:16px 18px;margin-bottom:18px;position:relative;overflow:hidden;
+}
+.guide-banner::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#3b82f6,#6366f1,#8b5cf6);
+}
+.guide-banner-head{
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;
+}
+.guide-banner-icon{font-size:22px;line-height:1;flex-shrink:0}
+.guide-banner-title{font-size:14px;font-weight:700;color:#1e3a5f;flex:1}
+.guide-banner-close{
+  background:none;border:none;cursor:pointer;color:var(--text3);
+  font-size:18px;line-height:1;padding:2px 4px;flex-shrink:0;
+  border-radius:4px;transition:.15s;
+}
+.guide-banner-close:hover{background:rgba(0,0,0,.06);color:var(--text)}
+.guide-steps{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:10px;margin-bottom:12px;
+}
+.guide-step{
+  background:#fff;border:1px solid #dbeafe;border-radius:var(--radius-sm);
+  padding:10px 12px;
+}
+.guide-step-num{
+  font-size:10px;font-weight:800;color:var(--blue);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:3px;
+}
+.guide-step-title{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:3px}
+.guide-step-desc{font-size:11.5px;color:var(--text2);line-height:1.5}
+.guide-lead{
+  background:#fff3cd;border:1px solid #fde68a;border-radius:var(--radius-sm);
+  padding:9px 12px;font-size:12px;color:#78350f;line-height:1.6;margin-bottom:12px;
+}
+.guide-lead strong{color:#b45309}
+.guide-links{display:flex;gap:8px;flex-wrap:wrap}
+.guide-link{
+  font-size:12px;font-weight:600;text-decoration:none;
+  padding:5px 14px;border-radius:20px;border:1.5px solid;transition:.15s;
+}
+.guide-link-primary{color:var(--blue);border-color:rgba(59,130,246,.4);background:var(--blue-s)}
+.guide-link-primary:hover{background:#dbeafe}
+.guide-link-secondary{color:var(--text2);border-color:var(--border);background:var(--surface)}
+.guide-link-secondary:hover{background:var(--surface2)}
+
+/* ── Guide toggle button (fixed, always visible) ── */
+#guideToggleBtn{
+  position:fixed;bottom:24px;left:24px;z-index:500;
+  display:flex;align-items:center;gap:6px;
+  background:var(--blue);color:#fff;
+  border:none;border-radius:20px;padding:7px 14px;
+  font-size:12px;font-weight:700;cursor:pointer;
+  box-shadow:0 2px 8px rgba(37,99,235,.35);
+  transition:.2s;font-family:var(--font);
+}
+#guideToggleBtn:hover{background:#1d4ed8;box-shadow:0 4px 12px rgba(37,99,235,.45)}
+
+/* Collapsible guide body */
+#guideBannerBody{
+  overflow:hidden;
+  transition:max-height .3s ease, opacity .25s ease;
+  max-height:600px;opacity:1;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-mark">PO</div>
+  <div>
+    <div class="tb-title">Yêu Cầu Mua Hàng</div>
+    <div style="font-size:11px;color:var(--text3)">Garena Purchasing VN</div>
+  </div>
+  <div class="tb-step" id="stepBar">
+    <div class="tb-step-dot active" id="dot1">1</div>
+    <div class="tb-step-line" id="line12"></div>
+    <div class="tb-step-dot" id="dot2">2</div>
+    <div class="tb-step-line" id="line23"></div>
+    <div class="tb-step-dot" id="dot3">✓</div>
+    <span style="margin-left:6px;font-size:11px;color:var(--text3)" id="stepLabel">Thông tin chung</span>
+  </div>
+</header>
+
+<div id="loadingOverlay" style="display:flex">
+  <div class="spinner"></div>
+  <div style="color:var(--text2);font-size:14px">Đang tải...</div>
+</div>
+
+<div class="page" id="mainPage" style="display:none">
+
+  <!-- ══════════ REQUESTER PANEL ══════════ -->
+  <div id="panelRqt">
+
+    <!-- ── Banner hướng dẫn ── -->
+    <div class="guide-banner" id="guideBanner">
+      <div class="guide-banner-head">
+        <span class="guide-banner-icon">📋</span>
+        <span class="guide-banner-title">Hướng dẫn tạo yêu cầu mua hàng</span>
+        <button class="guide-banner-close" onclick="toggleGuideBanner()" id="guideBannerToggle" title="Thu gọn">▲</button>
+      </div>
+
+      <div id="guideBannerBody">
+        <div class="guide-steps">
+          <div class="guide-step">
+            <div class="guide-step-num">Bước 1</div>
+            <div class="guide-step-title">📝 Điền thông tin chung</div>
+            <div class="guide-step-desc">Tên, email, team, tên dự án, ngày cần nhận và điểm nhận hàng.</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">Bước 2</div>
+            <div class="guide-step-title">📦 Liệt kê hàng hóa</div>
+            <div class="guide-step-desc">Thêm từng mặt hàng/dịch vụ, số lượng, ngân sách ước tính và NCC đề xuất (nếu có).</div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">Bước 3</div>
+            <div class="guide-step-title">✅ Gửi &amp; chờ xác nhận</div>
+            <div class="guide-step-desc">Sau khi gửi, Phòng Mua Hàng sẽ xác nhận qua email và tiến hành đặt hàng.</div>
+          </div>
+        </div>
+
+        <div class="guide-lead">
+          ⏱ <strong>Thời gian cần chuẩn bị:</strong>
+          &nbsp;In ấn / POSM: <strong>5–7 ngày</strong> &nbsp;·&nbsp;
+          Sản xuất mẫu: <strong>7–14 ngày</strong> &nbsp;·&nbsp;
+          Hàng loạt / may mặc: <strong>15–30 ngày</strong> &nbsp;·&nbsp;
+          Thiết bị IT: <strong>3–7 ngày</strong> &nbsp;·&nbsp;
+          Dịch vụ / HĐ: <strong>7–10 ngày</strong>
+          &nbsp;— cộng thêm <strong>2–3 ngày ký duyệt nội bộ</strong>.
+        </div>
+
+        <div class="guide-links">
+          <a href="https://docs.google.com/document/d/1pwc0BXf5TLYxEMf-X4HWLo7F7DDCKJ43/edit?usp=drive_link&ouid=100179306503054493214&rtpof=true&sd=true" target="_blank" class="guide-link guide-link-primary">
+            📖 Xem hướng dẫn chi tiết
+          </a>
+          <a href="https://docs.google.com/document/d/1TrNodYBc4QdygnQBd8-pq05eCAxtqkaK/edit?usp=drive_link&ouid=100179306503054493214&rtpof=true&sd=true" target="_blank" class="guide-link guide-link-secondary">
+            📋 Quy trình &amp; tiêu chuẩn đặt hàng
+          </a>
+        </div>
+      </div><!-- /guideBannerBody -->
+    </div><!-- /guideBanner -->
+
+    <!-- Toggle button cố định góc dưới trái — chỉ hiện khi banner đã thu gọn -->
+    <button id="guideToggleBtn" onclick="toggleGuideBanner()" style="display:none">
+      📋 Hướng dẫn
+    </button>
+
+    <!-- Step 1 -->
+    <div id="step1">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">👤 Thông tin người yêu cầu</div>
+          <span style="font-size:11px;color:var(--text3)">Bước 1 / 2</span>
+        </div>
+        <div class="form-grid">
+
+          <div class="field">
+            <label>Họ tên <span class="req">*</span></label>
+            <input id="TEN" placeholder="Nguyễn Văn A">
+          </div>
+
+          <div class="field">
+            <label>Email công ty <span class="req">*</span></label>
+            <input id="EMAIL" type="email" readonly placeholder="Đang lấy từ tài khoản...">
+            <span style="font-size:11px;color:var(--text3)">Tự động lấy từ tài khoản Google đăng nhập</span>
+          </div>
+
+          <div class="field">
+            <label>Team <span class="req">*</span></label>
+            <select id="TEAM" onchange="onTeamChange()">
+              <option value="">-- Chọn team --</option>
+            </select>
+            <input id="TEAM_CUSTOM" style="display:none;margin-top:6px" placeholder="Nhập tên team mới...">
+          </div>
+
+          <div class="field">
+            <label>Tên dự án / mục đích <span class="req">*</span></label>
+            <input id="TEN_DU_AN" placeholder="VD: Sự kiện Q3, Setup văn phòng...">
+          </div>
+
+          <div class="field">
+            <label>
+              Ngày yêu cầu <span class="req">*</span>
+            </label>
+            <input id="NGAY_YC" type="date">
+          </div>
+
+          <div class="field">
+            <label>
+              Ngày cần nhận <span class="req">*</span>
+              <span class="tip-wrap">
+                <span class="tip-icon" tabindex="0">?</span>
+                <span class="tip-box">
+                  <strong>⏱ Thời gian tham khảo</strong>
+                  <ul>
+                    <li><b>In ấn / POSM:</b> 5–7 ngày làm việc</li>
+                    <li><b>Sản xuất mẫu:</b> 7–14 ngày</li>
+                    <li><b>Sản xuất hàng loạt:</b> 15–30 ngày</li>
+                    <li><b>Mua sắm thiết bị:</b> 3–7 ngày</li>
+                    <li><b>Dịch vụ:</b> 2–5 ngày làm hợp đồng</li>
+                  </ul>
+                  ⚠️ Thêm 2–3 ngày để ký duyệt nội bộ.
+                </span>
+              </span>
+            </label>
+            <input id="NGAY_NHAN" type="date">
+          </div>
+
+          <div class="field" style="grid-column:1/-1">
+            <label>Điểm nhận hàng <span class="req">*</span></label>
+            <select id="DIEM_NHAN" onchange="diemNhanToggle(this)">
+              <option value="">-- Chọn địa điểm --</option>
+              <option value="Tầng 24 Tháp 2 Saigon Centre, 67 Lê Lợi, P.Bến Nghé, Q.1, TP.HCM">Tầng 24 Tháp 2 Saigon Centre, 67 Lê Lợi, Q.1, TP.HCM</option>
+              <option value="Tầng 3, The CBD Premium Home Block B, 125 Đồng Văn Cống, P.Cát Lái, TP.Thủ Đức">Tầng 3, The CBD Premium Home, 125 Đồng Văn Cống, TP.Thủ Đức</option>
+              <option value="Tầng 6, Tòa nhà Capital Place, 29 Liễu Giai, P.Ngọc Hà, Hà Nội">Tầng 6, Capital Place, 29 Liễu Giai, Hà Nội</option>
+              <option value="Tòa nhà Ladeco, 266 Đội Cấn, P.Ngọc Hà, Hà Nội">Tòa nhà Ladeco, 266 Đội Cấn, Hà Nội</option>
+              <option value="__other__">Khác (nhập thủ công)</option>
+            </select>
+            <input id="DIEM_NHAN_CUSTOM" style="display:none;margin-top:6px" placeholder="Nhập địa chỉ điểm nhận...">
+          </div>
+
+          <div class="field" style="grid-column:1/-1">
+            <label>
+              Link thiết kế (nếu có)
+              <span class="tip-wrap">
+                <span class="tip-icon" tabindex="0">?</span>
+                <span class="tip-box">
+                  <strong>📎 Đính kèm file thiết kế</strong>
+                  Dán link Google Drive, Figma, hoặc bất kỳ link chia sẻ nào. Đảm bảo quyền truy cập "Anyone with the link can view".
+                </span>
+              </span>
+            </label>
+            <input id="LINK_THIET_KE" placeholder="https://drive.google.com/... hoặc https://figma.com/...">
+          </div>
+
+          <div class="field" style="grid-column:1/-1">
+            <label>Ghi chú chung</label>
+            <textarea id="GHI_CHU" placeholder="Yêu cầu đặc biệt, lưu ý chất lượng, thời gian..."></textarea>
+          </div>
+
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <button class="btn btn-primary" onclick="goStep2()">Tiếp theo — Chi tiết hàng hóa →</button>
+      </div>
+    </div><!-- /step1 -->
+
+    <!-- Step 2 -->
+    <div id="step2" style="display:none">
+
+      <div id="infoSummary" class="card" style="padding:12px 16px;background:var(--blue-s);border-color:rgba(59,130,246,.2);margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="color:var(--blue)">📋</span>
+          <span id="summaryText" style="font-size:13px"></span>
+          <button class="btn btn-sm btn-ghost" onclick="goBack()" style="margin-left:auto">← Quay lại</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">
+            📦 Danh sách hàng hóa / dịch vụ
+            <span class="tip-wrap">
+              <span class="tip-icon" tabindex="0">?</span>
+              <span class="tip-box">
+                <strong>📝 Hướng dẫn nhập</strong>
+                <ul>
+                  <li>Mỗi dòng = 1 mặt hàng hoặc dịch vụ riêng biệt.</li>
+                  <li><b>Ngân sách:</b> ước tính đơn giá × số lượng (chưa VAT).</li>
+                  <li><b>NCC đề xuất:</b> nếu đã có nhà cung cấp quen, ghi tên để Buyer ưu tiên.</li>
+                  <li>Để trống NCC nếu muốn Buyer tự chọn.</li>
+                </ul>
+              </span>
+            </span>
+          </div>
+          <button class="btn btn-sm" onclick="addLine()" style="background:var(--blue-s);color:var(--blue);border-color:transparent">+ Thêm dòng</button>
+        </div>
+
+        <div class="tbl-wrap">
+          <table id="linesTable">
+            <colgroup>
+              <col style="width:36px"><col style="width:36px">
+              <col style="min-width:180px"><col style="min-width:150px">
+              <col style="width:70px"><col style="min-width:130px">
+              <col style="min-width:150px"><col style="min-width:130px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th></th><th>#</th>
+                <th>Tên hàng / dịch vụ <span class="req">*</span></th>
+                <th>Mô tả / yêu cầu</th>
+                <th>SL <span class="req">*</span></th>
+                <th>Ngân sách (đ)</th>
+                <th>NCC đề xuất</th>
+                <th>Ghi chú dòng</th>
+              </tr>
+            </thead>
+            <tbody id="linesBody"></tbody>
+          </table>
+        </div>
+
+        <div class="summary-bar">
+          <div class="summary-total">Tổng ngân sách dự kiến: <strong id="totalBudget">—</strong></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm btn-ghost" onclick="resetLines()">🗑 Xóa tất cả</button>
+            <button class="btn btn-sm" onclick="addLine()">+ Thêm dòng</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <button class="btn btn-ghost" onclick="goBack()">← Quay lại</button>
+        <button class="btn btn-green" id="btnSubmit" onclick="submitRequest()">✅ Gửi yêu cầu mua hàng</button>
+      </div>
+
+    </div><!-- /step2 -->
+  </div><!-- /panelRqt -->
+
+</div><!-- /mainPage -->
+
+<!-- Success screen -->
+<div class="page" id="successScreen">
+  <div class="success-icon">🎉</div>
+  <div style="font-size:22px;font-weight:800">Yêu cầu đã được gửi!</div>
+  <div class="success-code" id="successCode">RQ-...</div>
+  <div style="font-size:14px;color:var(--text2);max-width:420px;line-height:1.6;text-align:center">
+    Phòng Mua Hàng đã nhận được yêu cầu và sẽ liên hệ trong thời gian sớm nhất.
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-primary" onclick="resetAll()">+ Tạo yêu cầu mới</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ════ STATE ════ */
+var S = { teams:[], lineCount:0 };
+
+/* ════ GUIDE BANNER ════ */
+var _guideOpen = true;
+function toggleGuideBanner(){
+  _guideOpen = !_guideOpen;
+  var body = document.getElementById('guideBannerBody');
+  var arrow = document.getElementById('guideBannerToggle');
+  var floatBtn = document.getElementById('guideToggleBtn');
+  if(_guideOpen){
+    body.style.maxHeight = '600px'; body.style.opacity = '1';
+    if(arrow) arrow.textContent = '▲';
+    if(floatBtn) floatBtn.style.display = 'none';
+    try{ sessionStorage.removeItem('rq_guide_closed'); }catch(_){}
+  } else {
+    body.style.maxHeight = '0'; body.style.opacity = '0';
+    if(arrow) arrow.textContent = '▼';
+    if(floatBtn) floatBtn.style.display = 'flex';
+    try{ sessionStorage.setItem('rq_guide_closed','1'); }catch(_){}
+  }
+}
+function initGuideBanner(){
+  try{
+    if(sessionStorage.getItem('rq_guide_closed')==='1'){
+      _guideOpen = true; // force toggle to collapse
+      toggleGuideBanner();
+    }
+  }catch(_){}
+}
+
+/* ════ UTILS ════ */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtVND(v){ var n=parseFloat(String(v||'').replace(/[^\d.]/g,'')); return isNaN(n)||n<=0?'—':n.toLocaleString('vi-VN')+' đ'; }
+function toast(msg,type){
+  var wrap=$('toast'),el=document.createElement('div');
+  el.className='toast-item toast-'+(type==='ok'||type===true?'ok':type==='err'||type===false?'err':'info');
+  el.textContent=msg; wrap.appendChild(el);
+  setTimeout(function(){ if(wrap.contains(el)) wrap.removeChild(el); },3500);
+}
+function showLoading(v){ $('loadingOverlay').style.display=v?'flex':'none'; }
+function setStep(n){
+  [1,2,3].forEach(function(i){
+    var d=$('dot'+i); if(!d) return;
+    d.classList.remove('active','done');
+    if(i<n) d.classList.add('done'); else if(i===n) d.classList.add('active');
+  });
+  ['line12','line23'].forEach(function(id,idx){ var el=$(id); if(el) el.classList.toggle('done',n>idx+1); });
+  var labels=['','Thông tin chung','Chi tiết hàng hóa','Hoàn tất'];
+  var l=$('stepLabel'); if(l) l.textContent=labels[n]||'';
+}
+
+/* ════ INIT ════ */
+window.addEventListener('load', function(){
+  initGuideBanner();
+  var today=new Date(), pad=function(n){return n<10?'0'+n:n;};
+  var toISO=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+  $('NGAY_YC').value=toISO(today);
+  var n7=new Date(today); n7.setDate(n7.getDate()+7); $('NGAY_NHAN').value=toISO(n7);
+
+  var isGAS=typeof google!=='undefined'&&google.script;
+  if(isGAS){
+    google.script.run
+      .withSuccessHandler(function(res){
+        showLoading(false); $('mainPage').style.display='block';
+        if(res&&res.success&&res.data){
+          if(res.data.email) $('EMAIL').value=res.data.email;
+          if(Array.isArray(res.data.teams)){ S.teams=res.data.teams; buildTeamSel(res.data.teams); }
+        }
+        addLine();
+      })
+      .withFailureHandler(function(err){
+        showLoading(false); $('mainPage').style.display='block';
+        toast('Không tải được dữ liệu: '+(err&&err.message||''),'err');
+        addLine();
+      })
+      .reqFormGetInitData();
+  } else {
+    showLoading(false); $('mainPage').style.display='block';
+    $('EMAIL').value='demo.user@garena.vn';
+    S.teams=['Creative','Events','Finance','HR','IT','Legal','Marketing','Operations'];
+    buildTeamSel(S.teams);
+    addLine();
+  }
+});
+
+function buildTeamSel(teams){
+  var sel=$('TEAM');
+  teams.forEach(function(t){ var op=document.createElement('option'); op.value=t; op.textContent=t; sel.appendChild(op); });
+  // Thêm option nhập thủ công
+  var ot=document.createElement('option'); ot.value='__other__'; ot.textContent='Khác — nhập team mới'; sel.appendChild(ot);
+}
+
+function onTeamChange(){
+  var sel=$('TEAM'), cus=$('TEAM_CUSTOM');
+  if(sel.value==='__other__'){
+    cus.style.display='block'; cus.focus();
+  } else {
+    cus.style.display='none'; cus.value='';
+  }
+}
+
+/* ════ DIEM NHAN ════ */
+function diemNhanToggle(sel){
+  var c=$('DIEM_NHAN_CUSTOM');
+  c.style.display=sel.value==='__other__'?'block':'none';
+  if(sel.value!=='__other__') c.value='';
+}
+
+/* ════ LINES ════ */
+function addLine(){
+  S.lineCount++;
+  var idx=S.lineCount, body=$('linesBody');
+  var tr=document.createElement('tr'); tr.id='line_'+idx;
+  tr.innerHTML=
+    '<td style="text-align:center"><button class="btn-icon" onclick="removeLine('+idx+')" title="Xóa">✕</button></td>'+
+    '<td style="text-align:center;color:var(--text3);font-size:12px" id="stt_'+idx+'">'+idx+'</td>'+
+    '<td><input data-f="TEN_HANG"     id="th_'+idx+'" placeholder="Tên hàng / dịch vụ..."></td>'+
+    '<td><input data-f="MO_TA"        id="mt_'+idx+'" placeholder="Mô tả yêu cầu..."></td>'+
+    '<td><input data-f="SO_LUONG"     id="sl_'+idx+'" type="number" min="1" placeholder="1" oninput="recalcTotal()"></td>'+
+    '<td><input data-f="NGAN_SACH"    id="bg_'+idx+'" placeholder="5,000,000" oninput="recalcTotal()"></td>'+
+    '<td><input data-f="NCC_DE_XUAT"  id="nc_'+idx+'" placeholder="Tên NCC nếu có..."></td>'+
+    '<td><input data-f="GHI_CHU_DONG" id="gc_'+idx+'" placeholder="Lưu ý..."></td>';
+  body.appendChild(tr);
+  recalcTotal();
+  setTimeout(function(){ var el=$('th_'+idx); if(el) el.focus(); },50);
+}
+function removeLine(idx){
+  var tr=$('line_'+idx); if(tr) tr.remove();
+  $('linesBody').querySelectorAll('tr').forEach(function(r,i){
+    var s=r.querySelector('[id^="stt_"]'); if(s) s.textContent=i+1;
+  });
+  recalcTotal();
+}
+function resetLines(){ $('linesBody').innerHTML=''; S.lineCount=0; addLine(); recalcTotal(); }
+function recalcTotal(){
+  var total=0, has=false;
+  $('linesBody').querySelectorAll('tr').forEach(function(r){
+    var bg=r.querySelector('[data-f="NGAN_SACH"]');
+    var sl=r.querySelector('[data-f="SO_LUONG"]');
+    if(!bg) return;
+    var b=parseFloat(String(bg.value||'').replace(/[^\d.]/g,''));
+    var s=parseFloat(sl&&sl.value?sl.value:'1')||1;
+    if(!isNaN(b)&&b>0){ total+=b*s; has=true; }
+  });
+  $('totalBudget').textContent=has?total.toLocaleString('vi-VN')+' đ':'—';
+}
+function getLines(){
+  var lines=[];
+  $('linesBody').querySelectorAll('tr').forEach(function(r){
+    var g=function(f){ var el=r.querySelector('[data-f="'+f+'"]'); return el?el.value.trim():''; };
+    lines.push({ TEN_HANG:g('TEN_HANG'), MO_TA:g('MO_TA'), SO_LUONG:g('SO_LUONG'),
+      NGAN_SACH:g('NGAN_SACH'), NCC_DE_XUAT:g('NCC_DE_XUAT'), GHI_CHU_DONG:g('GHI_CHU_DONG') });
+  });
+  return lines.filter(function(l){ return l.TEN_HANG; });
+}
+
+/* ════ VALIDATION ════ */
+function validateStep1(){
+  var ok=true;
+  ['TEN','TEN_DU_AN','NGAY_YC','NGAY_NHAN'].forEach(function(id){
+    var el=$(id); if(!el) return;
+    if(!el.value.trim()){ el.classList.add('err'); ok=false; } else el.classList.remove('err');
+  });
+  // Validate team — có thể là select hoặc nhập thủ công
+  var teamVal = getTeamValue_();
+  var teamEl = $('TEAM');
+  if(!teamVal){ teamEl.classList.add('err'); ok=false; } else teamEl.classList.remove('err');
+  var dn=$('DIEM_NHAN'), dnc=$('DIEM_NHAN_CUSTOM');
+  var dnv=dn.value==='__other__'?dnc.value.trim():dn.value.trim();
+  if(!dnv){ dn.classList.add('err'); ok=false; } else dn.classList.remove('err');
+  if(!ok) toast('Vui lòng điền đầy đủ các trường bắt buộc (*)','err');
+  return ok;
+}
+
+function getTeamValue_(){
+  var sel=$('TEAM');
+  if(sel.value==='__other__') return ($('TEAM_CUSTOM').value||'').trim();
+  return sel.value.trim();
+}
+function validateStep2(){
+  var lines=getLines();
+  if(!lines.length){ toast('Cần ít nhất 1 dòng có tên hàng','err'); return false; }
+  var ok=true;
+  $('linesBody').querySelectorAll('tr').forEach(function(r){
+    var tn=r.querySelector('[data-f="TEN_HANG"]');
+    var sl=r.querySelector('[data-f="SO_LUONG"]');
+    if(tn&&tn.value.trim()&&sl&&!sl.value.trim()){ sl.classList.add('err'); ok=false; }
+    else if(sl) sl.classList.remove('err');
+  });
+  if(!ok) toast('Hàng có tên phải điền số lượng','err');
+  return ok;
+}
+
+/* ════ NAVIGATION ════ */
+function goStep2(){
+  if(!validateStep1()) return;
+  $('step1').style.display='none'; $('step2').style.display='block'; setStep(2);
+  var ten=$('TEN').value.trim(), team=getTeamValue_(), proj=$('TEN_DU_AN').value.trim(), ngay=$('NGAY_NHAN').value;
+  $('summaryText').textContent=ten+' · '+team+' · '+proj+' · Cần nhận: '+ngay;
+  window.scrollTo(0,0);
+}
+function goBack(){
+  $('step2').style.display='none'; $('step1').style.display='block'; setStep(1); window.scrollTo(0,0);
+}
+
+/* ════ SUBMIT ════ */
+function submitRequest(){
+  if(!validateStep2()) return;
+  var dn=$('DIEM_NHAN');
+  var dnv=dn.value==='__other__'?$('DIEM_NHAN_CUSTOM').value.trim():dn.value.trim();
+  var payload={
+    TEN:$('TEN').value.trim(), EMAIL:$('EMAIL').value.trim(), TEAM:getTeamValue_(),
+    TEN_DU_AN:$('TEN_DU_AN').value.trim(), NGAY_YC:$('NGAY_YC').value,
+    NGAY_NHAN:$('NGAY_NHAN').value, DIEM_NHAN:dnv,
+    LINK_THIET_KE:$('LINK_THIET_KE').value.trim(),
+    GHI_CHU:$('GHI_CHU').value.trim(), lines:getLines()
+  };
+  $('btnSubmit').disabled=true; showLoading(true);
+  var isGAS=typeof google!=='undefined'&&google.script;
+  if(isGAS){
+    google.script.run
+      .withSuccessHandler(function(res){
+        showLoading(false); $('btnSubmit').disabled=false;
+        if(res&&res.success) showSuccess(res.data&&res.data.MA_YC||'RQ-???');
+        else toast('Lỗi: '+(res&&res.message||''),'err');
+      })
+      .withFailureHandler(function(err){
+        showLoading(false); $('btnSubmit').disabled=false;
+        toast('Lỗi kết nối: '+(err&&err.message||''),'err');
+      })
+      .reqFormSubmit(payload);
+  } else {
+    setTimeout(function(){
+      showLoading(false); $('btnSubmit').disabled=false;
+      showSuccess('RQ-MKT-'+String(new Date().getFullYear()).slice(-2)+'-0001');
+    },1500);
+  }
+}
+function showSuccess(maYc){
+  $('mainPage').style.display='none'; $('successScreen').style.display='flex';
+  $('successCode').textContent=maYc; setStep(3); window.scrollTo(0,0);
+}
+function resetAll(){
+  ['TEN','TEN_DU_AN','GHI_CHU','LINK_THIET_KE'].forEach(function(id){ var el=$(id); if(el) el.value=''; });
+  $('TEAM').value=''; $('DIEM_NHAN').value='';
+  $('DIEM_NHAN_CUSTOM').style.display='none'; $('DIEM_NHAN_CUSTOM').value='';
+  var today=new Date(), pad=function(n){return n<10?'0'+n:n;};
+  var toISO=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+  $('NGAY_YC').value=toISO(today);
+  var n7=new Date(today); n7.setDate(n7.getDate()+7); $('NGAY_NHAN').value=toISO(n7);
+  resetLines();
+  $('successScreen').style.display='none'; $('mainPage').style.display='block';
+  $('step2').style.display='none'; $('step1').style.display='block'; setStep(1); window.scrollTo(0,0);
+}
+
+/* ════ BUYER ════ */
+function buyerLoadList(){
+  $('buyerList').innerHTML='<div style="color:var(--text3);font-size:13px;padding:20px;text-align:center">Đang tải...</div>';
+  var isGAS=typeof google!=='undefined'&&google.script;
+  if(isGAS){
+    google.script.run
+      .withSuccessHandler(function(res){
+        if(res&&res.success){ S.buyerList=res.data||[]; renderBuyerList(); }
+        else toast('Lỗi: '+(res&&res.message||''),'err');
+      })
+      .withFailureHandler(function(err){ toast('Lỗi: '+(err&&err.message||''),'err'); })
+      .reqBuyerGetPendingList();
+  } else {
+    // Demo data
+    S.buyerList=[
+      {MA_YC:'RQ-MKT-26-0001',TEN:'Nguyễn Văn A',EMAIL:'a@garena.vn',TEAM:'Marketing',TEN_DU_AN:'Sự kiện Q3',NGAY_NHAN:'2026-07-15',TRANG_THAI:'Mới',dong_count:3,THOI_GIAN_TAO:'20/06/2026 09:30'},
+      {MA_YC:'RQ-IT-26-0002',TEN:'Trần Thị B',EMAIL:'b@garena.vn',TEAM:'IT',TEN_DU_AN:'Mua laptop',NGAY_NHAN:'2026-07-01',TRANG_THAI:'Đã tiếp nhận',dong_count:2,THOI_GIAN_TAO:'21/06/2026 14:20'},
+      {MA_YC:'RQ-HR-26-0003',TEN:'Lê Văn C',EMAIL:'c@garena.vn',TEAM:'HR',TEN_DU_AN:'Quà tặng nhân viên',NGAY_NHAN:'2026-08-01',TRANG_THAI:'Đã chuyển DATA',dong_count:5,THOI_GIAN_TAO:'22/06/2026 08:10'}
+    ];
+    renderBuyerList();
+  }
+}
+
+function buyerFilter(f){
+  S.buyerFilter=f;
+  ['fAll','fNew','fOk','fDone'].forEach(function(id){ var el=$(id); if(el){ el.style.background=''; el.style.color=''; el.style.borderColor=''; } });
+  var map={all:'fAll','Mới':'fNew','Đã tiếp nhận':'fOk','Đã chuyển DATA':'fDone'};
+  var el=$(map[f]);
+  if(el){ el.style.background='var(--blue-s)'; el.style.color='var(--blue)'; el.style.borderColor='transparent'; }
+  renderBuyerList();
+}
+
+function renderBuyerList(){
+  var filtered=S.buyerFilter==='all'?S.buyerList:S.buyerList.filter(function(r){ return r.TRANG_THAI===S.buyerFilter; });
+  if(!filtered.length){
+    $('buyerList').innerHTML='<div style="color:var(--text3);font-size:13px;padding:20px;text-align:center">Không có yêu cầu nào</div>';
+    return;
+  }
+  var badgeMap={
+    'Mới':'<span class="badge badge-new">🆕 Mới</span>',
+    'Đã tiếp nhận':'<span class="badge badge-ok">✅ Đã tiếp nhận</span>',
+    'Đã chuyển DATA':'<span class="badge badge-done">📤 Đã chuyển DATA</span>'
+  };
+  $('buyerList').innerHTML=filtered.map(function(r){
+    return '<div class="req-card" onclick="buyerOpenDetail(\''+esc(r.MA_YC)+'\')">'+
+      '<div class="req-card-hd">'+
+        '<div>'+
+          '<div class="req-ma">'+esc(r.MA_YC)+'</div>'+
+          '<div class="req-meta">'+esc(r.TEN)+' · '+esc(r.TEAM)+' · '+esc(r.TEN_DU_AN)+'</div>'+
+        '</div>'+
+        '<div style="text-align:right">'+
+          (badgeMap[r.TRANG_THAI]||'<span class="badge badge-warn">'+esc(r.TRANG_THAI)+'</span>')+
+          '<div style="font-size:11px;color:var(--text3);margin-top:4px">'+esc(r.THOI_GIAN_TAO)+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div style="margin-top:8px;font-size:12px;color:var(--text2);display:flex;gap:16px;flex-wrap:wrap">'+
+        '<span>📦 '+r.dong_count+' dòng hàng</span>'+
+        '<span>📅 Cần nhận: <strong>'+esc(r.NGAY_NHAN)+'</strong></span>'+
+        '<span>✉️ '+esc(r.EMAIL)+'</span>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+// Chuẩn hóa TRANG_THAI để so sánh — backend lưu không dấu
+function normTT(s){
+  s = String(s||'').trim();
+  if(s==='Mới'||s==='Moi') return 'Moi';
+  if(s==='Đã tiếp nhận'||s==='Da tiep nhan') return 'Da tiep nhan';
+  if(s==='Đã chuyển DATA'||s==='Da chuyen DATA') return 'Da chuyen DATA';
+  return s;
+}
+
+function buyerOpenDetail(maYc){
+  S.activeMaYc=maYc;
+  var r=S.buyerList.find(function(x){ return x.MA_YC===maYc; });
+  if(!r) return;
+  $('bdMaYc').textContent=maYc;
+  $('bdGhiChu').value=r.GHI_CHU_PUR||'';
+
+  // Info grid
+  var infoItems=[
+    ['👤 Người yêu cầu',r.TEN],['✉️ Email',r.EMAIL],['🏢 Team',r.TEAM],
+    ['📋 Dự án',r.TEN_DU_AN],['📅 Cần nhận',r.NGAY_NHAN],['🕐 Tạo lúc',r.THOI_GIAN_TAO]
+  ];
+  $('bdInfoGrid').innerHTML=infoItems.map(function(it){
+    return '<div style="background:var(--surface2);border-radius:8px;padding:10px 12px;border:1px solid var(--border)">'+
+      '<div style="font-size:11px;color:var(--text3);margin-bottom:3px">'+esc(it[0])+'</div>'+
+      '<div style="font-size:13px;font-weight:600">'+esc(it[1]||'—')+'</div>'+
+    '</div>';
+  }).join('');
+
+  $('bdLinesWrap').innerHTML=''; // Có thể load thêm chi tiết dòng nếu cần
+
+  // Ẩn/hiện button theo trạng thái — dùng normTT để khớp cả có dấu lẫn không dấu
+  var tt = normTT(r.TRANG_THAI);
+  $('bdBtnConfirm').disabled  = tt !== 'Moi';
+  $('bdBtnTransfer').disabled = tt === 'Da chuyen DATA' || tt === 'Moi';
+
+  $('buyerDetail').style.display='block';
+  $('buyerDetail').scrollIntoView({behavior:'smooth'});
+}
+
+function buyerCloseDetail(){
+  $('buyerDetail').style.display='none'; S.activeMaYc='';
+}
+
+function buyerConfirm(){
+  if(!S.activeMaYc){ toast('Chưa chọn yêu cầu','err'); return; }
+  var r=S.buyerList.find(function(x){ return x.MA_YC===S.activeMaYc; });
+  if(!r||normTT(r.TRANG_THAI)!=='Moi'){ toast('Chỉ xác nhận đơn trạng thái Mới','err'); return; }
+  $('bdBtnConfirm').disabled=true;
+  var isGAS=typeof google!=='undefined'&&google.script;
+  if(isGAS){
+    google.script.run
+      .withSuccessHandler(function(res){
+        if(res&&res.success){
+          toast('✅ Đã xác nhận và gửi email cho Requester','ok');
+          // Cập nhật local state
+          var r=S.buyerList.find(function(x){ return x.MA_YC===S.activeMaYc; });
+          if(r){ r.TRANG_THAI='Đã tiếp nhận'; r.GHI_CHU_PUR=ghi; }
+          renderBuyerList(); buyerCloseDetail();
+        } else {
+          toast('Lỗi: '+(res&&res.message||''),'err');
+          $('bdBtnConfirm').disabled=false;
+        }
+      })
+      .withFailureHandler(function(err){
+        toast('Lỗi: '+(err&&err.message||''),'err');
+        $('bdBtnConfirm').disabled=false;
+      })
+      .reqBuyerConfirm(S.activeMaYc, ghi);
+  } else {
+    setTimeout(function(){
+      toast('✅ [Demo] Đã gửi email xác nhận','ok');
+      var r=S.buyerList.find(function(x){ return x.MA_YC===S.activeMaYc; });
+      if(r){ r.TRANG_THAI='Đã tiếp nhận'; r.GHI_CHU_PUR=ghi; }
+      renderBuyerList(); buyerCloseDetail();
+    },800);
+  }
+}
+
+function buyerTransfer(){
+  if(!S.activeMaYc){ toast('Chưa chọn yêu cầu','err'); return; }
+  $('bdBtnTransfer').disabled=true;
+  var isGAS=typeof google!=='undefined'&&google.script;
+  if(isGAS){
+    google.script.run
+      .withSuccessHandler(function(res){
+        if(res&&res.success){
+          toast('📤 '+res.message,'ok');
+          var r=S.buyerList.find(function(x){ return x.MA_YC===S.activeMaYc; });
+          if(r) r.TRANG_THAI='Đã chuyển DATA';
+          renderBuyerList(); buyerCloseDetail();
+        } else {
+          toast('Lỗi: '+(res&&res.message||''),'err');
+          $('bdBtnTransfer').disabled=false;
+        }
+      })
+      .withFailureHandler(function(err){
+        toast('Lỗi: '+(err&&err.message||''),'err');
+        $('bdBtnTransfer').disabled=false;
+      })
+      .reqBuyerTransferToData(S.activeMaYc);
+  } else {
+    setTimeout(function(){
+      toast('📤 [Demo] Đã chuyển sang sheet DATA','ok');
+      var r=S.buyerList.find(function(x){ return x.MA_YC===S.activeMaYc; });
+      if(r) r.TRANG_THAI='Đã chuyển DATA';
+      renderBuyerList(); buyerCloseDetail();
+    },800);
+  }
+}
+/* Mobile table labels: readable cards for line tables on phones. */
+(function(){
+  var mq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+  var scheduled = false;
+
+  function cleanLabel(text){
+    return String(text || '').replace(/\s+/g,' ').trim();
+  }
+  function enhanceTable(table){
+    if(!table || !table.querySelector('thead th') || !table.querySelector('tbody tr')) return;
+    var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function(th){
+      return cleanLabel(th.textContent);
+    });
+    Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row){
+      Array.prototype.forEach.call(row.children, function(cell, index){
+        if(cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
+        cell.setAttribute('data-label', Number(cell.getAttribute('colspan') || 1) > 1 ? '' : (heads[index] || ''));
+      });
+    });
+  }
+  function enhanceAllTables(){
+    if(mq && !mq.matches) return;
+    document.querySelectorAll('table').forEach(enhanceTable);
+  }
+  function scheduleEnhance(){
+    if(scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function(){
+      scheduled = false;
+      enhanceAllTables();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    enhanceAllTables();
+    if(window.MutationObserver){
+      new MutationObserver(scheduleEnhance).observe(document.body,{childList:true,subtree:true});
+    }
+  });
+  if(mq && mq.addEventListener) mq.addEventListener('change', scheduleEnhance);
+})();
+</script>
+</body>
+</html>

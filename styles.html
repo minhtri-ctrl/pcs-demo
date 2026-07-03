@@ -1,0 +1,489 @@
+/* ============ THEME TOKENS ============ */
+:root {
+  --bg: #0d1117;
+  --panel: #151b23;
+  --panel-2: #1c232e;
+  --text: #e6edf3;
+  --muted: #a9b1bd;
+  --primary: #4f8cff;
+  --primary-2: #376bff;
+  --accent: #22d3ee;
+  --danger: #ff5c5c;
+  --success: #22c55e;
+  --border: #253043;
+  --input: #111822;
+  --shadow: 0 10px 25px rgba(0,0,0,.35);
+  --ring: 0 0 0 3px rgba(79,140,255,.35);
+}
+
+/* brighter “dim” theme */
+body.theme-dim {
+  /* nền sáng hơn rõ */
+  --bg: #1a2230;
+
+  /* card sáng lên */
+  --panel: #232d3f;
+  --panel-2: #2b364a;
+
+  /* chữ dễ đọc hơn */
+  --text: #f5f7fb;
+  --muted: #c3cbd6;
+
+  /* accent dịu */
+  --primary: #6aa8ff;
+  --primary-2: #4a8cff;
+  --accent: #3ddad7;
+
+  /* border nhẹ */
+  --border: #34445c;
+
+  /* input sáng hơn */
+  --input: #202a3a;
+
+  /* shadow mềm hơn */
+  --shadow: 0 8px 20px rgba(0,0,0,.25);
+  --ring: 0 0 0 3px rgba(106,168,255,.25);
+}
+
+/* light theme */
+body.theme-light {
+  --bg: #f6f8fb;
+  --panel: #ffffff;
+  --panel-2: #f3f6fb;
+  --text: #0f172a;
+  --muted: #475569;
+  --primary: #2563eb;
+  --primary-2: #1d4ed8;
+  --accent: #0ea5e9;
+  --danger: #e11d48;
+  --success: #16a34a;
+  --border: #d7e1ef;
+  --input: #ffffff;
+  --shadow: 0 8px 20px rgba(2,6,23,.08);
+  --ring: 0 0 0 3px rgba(37,99,235,.25);
+}
+
+/* ============ BASE LAYOUT ============ */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font:14px/1.5 Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text);
+  background:radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.05), transparent),
+             radial-gradient(1000px 600px at 120% 10%, rgba(79,140,255,.08), transparent),
+             var(--bg);
+  transition: background .3s ease,color .2s ease;
+}
+
+.container{max-width:1060px;margin:0 auto;padding:20px}
+
+/* Header */
+.app-header{
+  position:sticky; top:0; z-index:10;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; padding:10px 18px; backdrop-filter:saturate(1.2) blur(6px);
+  background:linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,0)) ;
+  border-bottom:1px solid var(--border);
+}
+.app-header .logo{font-size:20px}
+.app-header .title{font-weight:700;letter-spacing:.3px}
+.app-header .user{display:flex;align-items:center;gap:10px}
+
+/* Theme switch buttons */
+.theme-switch{
+  display:flex; gap:6px; background:var(--panel); padding:4px; border-radius:999px; border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.mode-btn{
+  width:34px;height:34px; border:none; border-radius:999px; display:grid;place-items:center;
+  background:transparent; color:var(--muted); cursor:pointer; transition:all .15s ease;
+}
+.mode-btn:hover{ color:var(--text); transform:translateY(-1px) }
+.mode-btn.active{ background:var(--panel-2); color:var(--accent); box-shadow:var(--ring) }
+
+/* Cards & panels */
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px; padding:16px; margin:16px 0; box-shadow:var(--shadow);
+}
+.card h2{margin:0 0 10px 0; font-size:16px}
+
+/* Form elements */
+label{display:block;margin:0 0 6px 2px;color:var(--muted);font-size:12px}
+input, select, textarea{
+  width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+  background:var(--input); color:var(--text); outline:none; transition:border .15s ease, box-shadow .15s ease, background .2s ease;
+}
+input::placeholder{color:var(--muted)}
+input:focus, select:focus, textarea:focus{ border-color:var(--primary); box-shadow:var(--ring) }
+input[readonly], .readonly{opacity:.85}
+
+/* Grid helper */
+.grid{display:grid; gap:12px; grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 920px){ .grid{grid-template-columns: repeat(2, 1fr);} }
+
+/* Buttons */
+.btn{
+  --btn-bg: var(--panel-2);
+  --btn-fg: var(--text);
+  display:inline-flex; align-items:center; gap:8px;
+  padding:10px 14px; border-radius:12px; border:1px solid var(--border);
+  background:var(--btn-bg); color:var(--btn-fg); cursor:pointer; transition:transform .06s ease, background .15s ease, box-shadow .15s ease;
+}
+.btn:hover{ transform:translateY(-1px); box-shadow:var(--shadow) }
+.btn.primary{ --btn-bg: linear-gradient(180deg,var(--primary),var(--primary-2)); --btn-fg:#fff; border-color:transparent }
+.btn.secondary{ --btn-bg: var(--panel-2) }
+.btn.danger{ --btn-bg: #2a1214; color:#ffccd3; border-color:#72323a }
+.btn.small{ padding:8px 10px; font-size:12px }
+.btn.disabled{ opacity:.6; pointer-events:none }
+.hidden{ display:none !important }
+
+/* Tables */
+.table-wrap{overflow:auto}
+table{width:100%; border-collapse:separate; border-spacing:0 8px}
+th, td{ text-align:left; padding:8px }
+thead th{ color:var(--muted); font-size:12px; font-weight:600 }
+tbody tr{ background:var(--panel-2); border:1px solid var(--border) }
+tbody td:first-child{ border-top-left-radius:10px; border-bottom-left-radius:10px }
+tbody td:last-child{ border-top-right-radius:10px; border-bottom-right-radius:10px }
+tbody .readonly{ padding:0 6px; color:var(--muted) }
+
+/* Footer */
+.footer{opacity:.7; text-align:center; padding:20px}
+
+/* Misc */
+.spinner{ width:14px; height:14px; border:2px solid transparent; border-top-color:#fff; border-right-color:#fff; border-radius:999px; display:inline-block; animation:spin .8s linear infinite }
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Utility for service-only columns */
+.col-dv{ transition:opacity .15s ease }
+/* ====== FORM CONTROL SIZING ====== */
+input, select, textarea{
+  min-height: 38px;
+  font-size: 14px;
+  padding: 10px 12px;
+}
+.readonly{ line-height: 38px; }
+
+/* ====== FORM CONTROL SIZING ====== */
+input, select, textarea{
+  min-height: 38px;
+  font-size: 14px;
+  padding: 10px 12px;
+}
+.readonly{ line-height: 38px; }
+
+/* ====== TABLE ENHANCEMENTS ====== */
+.table-wrap{
+  overflow: auto;
+  max-height: 460px;
+  padding-bottom: 6px;
+}
+
+#linesTable,
+#dataTable{
+  min-width: 2100px;
+}
+#dataTable .btn.small .spinner{
+  width:12px;
+  height:12px;
+  margin-right:4px;
+}
+#linesTable thead th,
+#dataTable thead th{
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 0 rgba(0,0,0,.04);
+}
+
+tbody tr{
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+tbody td{
+  vertical-align: middle;
+}
+
+#linesBody td{
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+
+#linesBody input,
+#linesBody select,
+#dataTable input,
+#dataTable select,
+#dataTable textarea{
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#linesBody input:focus,
+#linesBody select:focus,
+#dataTable input:focus,
+#dataTable select:focus,
+#dataTable textarea:focus{
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--ring);
+}
+
+/* ====== NCC WIDTH FIX ====== */
+.NCC{
+  width: 100%;
+  min-width: 240px;
+}
+
+/* ====== PER-COLUMN WIDTHS (LINES TABLE - NEW STRUCTURE) ======
+   1  LOAI_HH
+   2  TEN_HANG
+   3  MO_TA_NGAN
+   4  SO_LUONG
+   5  DON_GIA
+   6  VAT
+   7  TIEN_THUE
+   8  THANH_TIEN
+   9  TONG
+   10 DVT
+   11 FILE_BG
+   12 THIET_KE
+   13 GHI_CHU
+   14 NGAY_THUE
+   15 NGAY_TRA
+   16 SO_PR
+   17 NCC
+   18 MASTER_CONTRACT
+   19 ACTION
+*/
+
+/* 1. LOAI_HH */
+#linesTable td:nth-child(1), #linesTable th:nth-child(1){
+  min-width: 180px;
+}
+
+/* 2. TEN_HANG */
+#linesTable td:nth-child(2), #linesTable th:nth-child(2){
+  min-width: 260px;
+}
+
+/* 3. MO_TA_NGAN */
+#linesTable td:nth-child(3), #linesTable th:nth-child(3){
+  min-width: 240px;
+}
+
+/* 4. SO_LUONG */
+#linesTable td:nth-child(4), #linesTable th:nth-child(4){
+  min-width: 100px;
+  text-align: right;
+}
+
+/* 5. DON_GIA */
+#linesTable td:nth-child(5), #linesTable th:nth-child(5){
+  min-width: 130px;
+  text-align: right;
+}
+
+/* 6. VAT */
+#linesTable td:nth-child(6), #linesTable th:nth-child(6){
+  min-width: 80px;
+  text-align: right;
+}
+
+/* 7. TIEN_THUE */
+#linesTable td:nth-child(7), #linesTable th:nth-child(7){
+  min-width: 120px;
+  text-align: right;
+}
+
+/* 8. THANH_TIEN */
+#linesTable td:nth-child(8), #linesTable th:nth-child(8){
+  min-width: 130px;
+  text-align: right;
+}
+
+/* 9. TONG */
+#linesTable td:nth-child(9), #linesTable th:nth-child(9){
+  min-width: 130px;
+  text-align: right;
+}
+
+/* 10. DVT */
+#linesTable td:nth-child(10), #linesTable th:nth-child(10){
+  min-width: 90px;
+}
+
+/* 11. FILE_BG */
+#linesTable td:nth-child(11), #linesTable th:nth-child(11){
+  min-width: 160px;
+}
+
+/* 12. THIET_KE */
+#linesTable td:nth-child(12), #linesTable th:nth-child(12){
+  min-width: 170px;
+}
+
+/* 13. GHI_CHU */
+#linesTable td:nth-child(13), #linesTable th:nth-child(13){
+  min-width: 220px;
+}
+
+/* 14. NGAY_THUE */
+#linesTable td:nth-child(14), #linesTable th:nth-child(14){
+  min-width: 130px;
+}
+
+/* 15. NGAY_TRA */
+#linesTable td:nth-child(15), #linesTable th:nth-child(15){
+  min-width: 130px;
+}
+
+/* 16. SO_PR */
+#linesTable td:nth-child(16), #linesTable th:nth-child(16){
+  min-width: 150px;
+}
+
+/* 17. NCC */
+#linesTable td:nth-child(17), #linesTable th:nth-child(17){
+  min-width: 260px;
+}
+
+/* 18. MASTER_CONTRACT */
+#linesTable td:nth-child(18), #linesTable th:nth-child(18){
+  min-width: 200px;
+}
+
+/* 19. ACTION */
+#linesTable td:nth-child(19), #linesTable th:nth-child(19){
+  width: 60px;
+  min-width: 60px;
+  text-align: center;
+}
+
+/* ====== PER-COLUMN WIDTHS (SEARCH TABLE - NEW STRUCTURE) ======
+   1  STT
+   2  MA_DH
+   3  TEAM
+   4  HANG_MUC
+   5  LOAI_HH
+   6  TEN_HANG
+   7  MO_TA_NGAN
+   8  SO_LUONG
+   9  DON_GIA
+   10 VAT
+   11 THANH_TIEN
+   12 TONG_TIEN
+   13 DVT
+   14 FILE_BG
+   15 THIET_KE
+   16 GHI_CHU
+   17 NGAY_THUE
+   18 NGAY_TRA
+   19 SO_PR
+   20 NCC
+   21 MASTER_CONTRACT
+   22 ACTION
+*/
+
+/* 1. STT */
+#dataTable td:nth-child(1), #dataTable th:nth-child(1){ min-width: 70px; }
+
+/* 2. MA_DH */
+#dataTable td:nth-child(2), #dataTable th:nth-child(2){ min-width: 150px; }
+
+/* 3. TEAM */
+#dataTable td:nth-child(3), #dataTable th:nth-child(3){ min-width: 90px; }
+
+/* 4. HANG_MUC */
+#dataTable td:nth-child(4), #dataTable th:nth-child(4){ min-width: 150px; }
+
+/* 5. LOAI_HH */
+#dataTable td:nth-child(5), #dataTable th:nth-child(5){ min-width: 160px; }
+
+/* 6. TEN_HANG */
+#dataTable td:nth-child(6), #dataTable th:nth-child(6){ min-width: 240px; }
+
+/* 7. MO_TA_NGAN */
+#dataTable td:nth-child(7), #dataTable th:nth-child(7){ min-width: 220px; }
+
+/* 8. SO_LUONG */
+#dataTable td:nth-child(8), #dataTable th:nth-child(8){
+  min-width: 100px;
+  text-align: right;
+}
+
+/* 9. DON_GIA */
+#dataTable td:nth-child(9), #dataTable th:nth-child(9){
+  min-width: 130px;
+  text-align: right;
+}
+
+/* 10. VAT */
+#dataTable td:nth-child(10), #dataTable th:nth-child(10){
+  min-width: 80px;
+  text-align: right;
+}
+
+/* 11. THANH_TIEN */
+#dataTable td:nth-child(11), #dataTable th:nth-child(11){
+  min-width: 130px;
+  text-align: right;
+}
+
+/* 12. TONG_TIEN */
+#dataTable td:nth-child(12), #dataTable th:nth-child(12){
+  min-width: 130px;
+  text-align: right;
+}
+
+/* 13. DVT */
+#dataTable td:nth-child(13), #dataTable th:nth-child(13){ min-width: 90px; }
+
+/* 14. FILE_BG */
+#dataTable td:nth-child(14), #dataTable th:nth-child(14){ min-width: 120px; }
+
+/* 15. THIET_KE */
+#dataTable td:nth-child(15), #dataTable th:nth-child(15){ min-width: 150px; }
+
+/* 16. GHI_CHU */
+#dataTable td:nth-child(16), #dataTable th:nth-child(16){ min-width: 200px; }
+
+/* 17. NGAY_THUE */
+#dataTable td:nth-child(17), #dataTable th:nth-child(17){ min-width: 130px; }
+
+/* 18. NGAY_TRA */
+#dataTable td:nth-child(18), #dataTable th:nth-child(18){ min-width: 130px; }
+
+/* 19. SO_PR */
+#dataTable td:nth-child(19), #dataTable th:nth-child(19){ min-width: 150px; }
+
+/* 20. NCC */
+#dataTable td:nth-child(20), #dataTable th:nth-child(20){ min-width: 220px; }
+
+/* 21. MASTER_CONTRACT */
+#dataTable td:nth-child(21), #dataTable th:nth-child(21){ min-width: 200px; }
+
+/* 22. ACTION */
+#dataTable td:nth-child(22), #dataTable th:nth-child(22){
+  width: 90px;
+  min-width: 90px;
+  text-align: center;
+}
+
+#dataTable input{
+  min-height: 34px;
+  font-size: 13px;
+}
+
+/* ===== OPTIONAL CLASS WIDTHS (SAFE OVERRIDE) ===== */
+.col-tenhang{ min-width: 260px; }
+.col-mota{ min-width: 240px; }
+.col-ghichu{ min-width: 220px; }
+.col-sopr{ min-width: 150px; }
+.col-dvt{ min-width: 90px; }
+.col-ncc{ min-width: 260px; }

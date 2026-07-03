@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      padding:16px;
+      color:#1f2937;
+      background:#f8fafc;
+    }
+    .card{
+      background:#fff;
+      border:1px solid #e5e7eb;
+      border-radius:12px;
+      padding:16px;
+      box-shadow:0 4px 14px rgba(15,23,42,.06);
+    }
+    .title{
+      font-size:18px;
+      font-weight:700;
+      margin-bottom:12px;
+    }
+    .meta{
+      line-height:1.65;
+      font-size:13px;
+      color:#334155;
+      margin-bottom:14px;
+    }
+    .preview-wrap{
+      margin:12px 0 14px;
+      min-height:120px;
+      border:1px dashed #cbd5e1;
+      background:#f8fafc;
+      border-radius:12px;
+      padding:16px;
+    }
+    .empty{
+      color:#94a3b8;
+      font-size:13px;
+      text-align:center;
+      padding:18px;
+    }
+    .row{
+      margin-bottom:12px;
+    }
+    .btns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+    button{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .primary{ background:#2563eb; color:#fff; }
+    .secondary{ background:#eef2ff; color:#3730a3; }
+    .danger{ background:#fee2e2; color:#991b1b; }
+    .muted{
+      font-size:12px;
+      color:#64748b;
+      margin-top:8px;
+      line-height:1.5;
+    }
+    .status{
+      margin-top:10px;
+      font-size:13px;
+      min-height:20px;
+    }
+    .ok{ color:#15803d; }
+    .err{ color:#b91c1c; }
+    .file-box{
+      padding:10px 12px;
+      background:#ffffff;
+      border:1px solid #e5e7eb;
+      border-radius:10px;
+      font-size:13px;
+      line-height:1.6;
+    }
+    a.link{
+      color:#2563eb;
+      text-decoration:none;
+      font-weight:700;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">Cập nhật file báo giá</div>
+
+    <div class="meta">
+      <div><b>Mã đơn hàng:</b> <?= ctx.maDh ?></div>
+      <div><b>Tên hàng:</b> <?= ctx.tenHang || "-" ?></div>
+      <div><b>Loại HH:</b> <?= ctx.loaiHH || "-" ?></div>
+      <div><b>NCC:</b> <?= ctx.ncc || "-" ?></div>
+      <div><b>Số PR:</b> <?= ctx.soPr || "-" ?></div>
+      <div><b>Dòng DATA:</b> <?= ctx.row ?></div>
+    </div>
+
+    <div class="row">
+      <input type="file" id="quotationFile" accept=".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg">
+    </div>
+
+    <div class="preview-wrap" id="previewWrap">
+      <? if (ctx.fileBg) { ?>
+        <div class="file-box" id="fileInfo">
+          <div><b>File hiện tại:</b></div>
+          <div style="margin-top:6px;">
+            <a class="link" href="<?= ctx.fileBg ?>" target="_blank">Mở file báo giá hiện tại</a>
+          </div>
+        </div>
+      <? } else { ?>
+        <div class="empty" id="fileInfo">Chưa có file báo giá. Hãy chọn file để upload.</div>
+      <? } ?>
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="uploadQuotation()">Upload / Thay báo giá</button>
+      <button class="secondary" onclick="refreshPreview()">Tải lại preview</button>
+      <button class="danger" onclick="clearQuotation()">Xóa link báo giá</button>
+    </div>
+
+    <div class="muted">
+      File báo giá mới vẫn được lưu trong thư mục <b>MA_DH/01_Quotation</b> như flow hiện tại.<br>
+      Khi thay file, bạn có thể chọn chỉ đổi link hoặc đồng thời đưa file cũ vào thùng rác Drive.
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const CTX = <?= JSON.stringify(ctx) ?>;
+
+    function setStatus(msg, ok) {
+      const el = document.getElementById('status');
+      el.textContent = msg || '';
+      el.className = 'status ' + (ok ? 'ok' : 'err');
+    }
+
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function refreshPreview() {
+      const fileInput = document.getElementById('quotationFile');
+      const box = document.getElementById('fileInfo');
+
+      if (fileInput.files && fileInput.files[0]) {
+        box.className = 'file-box';
+        box.innerHTML = `
+          <div><b>File sắp upload:</b></div>
+          <div style="margin-top:6px;">${fileInput.files[0].name}</div>
+        `;
+      } else if (CTX.fileBg) {
+        box.className = 'file-box';
+        box.innerHTML = `
+          <div><b>File hiện tại:</b></div>
+          <div style="margin-top:6px;">
+            <a class="link" href="${CTX.fileBg}" target="_blank">Mở file báo giá hiện tại</a>
+          </div>
+        `;
+      } else {
+        box.className = 'empty';
+        box.innerHTML = 'Chưa có file báo giá. Hãy chọn file để upload.';
+      }
+    }
+
+    async function uploadQuotation() {
+      try {
+        const fileInput = document.getElementById('quotationFile');
+        if (!fileInput.files || !fileInput.files[0]) {
+          setStatus('Hãy chọn file báo giá trước khi upload.', false);
+          return;
+        }
+
+        const f = fileInput.files[0];
+        const deleteOldDrive = confirm('Bạn có muốn chuyển file báo giá cũ vào thùng rác Drive sau khi thay file mới không?');
+
+        setStatus('Đang upload báo giá...', true);
+        const base64 = await toBase64(f);
+
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.success) {
+              setStatus((res && res.message) || 'Upload thất bại.', false);
+              return;
+            }
+            CTX.fileBg = res.data.fileUrl;
+            document.getElementById('quotationFile').value = '';
+            refreshPreview();
+            setStatus('Đã upload / thay báo giá thành công.', true);
+          })
+          .uploadQuotationForSelectedRow({
+            row: parseInt(CTX.row, 10) || 0,
+            name: f.name,
+            mimeType: f.type,
+            base64: base64,
+            deleteOldDrive: deleteOldDrive
+          });
+
+      } catch (err) {
+        setStatus(err.message || 'Upload thất bại.', false);
+      }
+    }
+
+    function clearQuotation() {
+      if (!confirm('Xóa link báo giá khỏi DATA?')) return;
+      const deleteDrive = confirm('Bạn có muốn đồng thời chuyển file báo giá cũ vào thùng rác Drive không?');
+
+      setStatus('Đang xóa link báo giá...', true);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.success) {
+            setStatus((res && res.message) || 'Xóa thất bại.', false);
+            return;
+          }
+          CTX.fileBg = '';
+          document.getElementById('quotationFile').value = '';
+          refreshPreview();
+          setStatus(res.message || 'Đã xóa link báo giá.', true);
+        })
+        .clearQuotationForSelectedRow({
+          row: parseInt(CTX.row, 10) || 0,
+          deleteDrive: deleteDrive
+        });
+    }
+
+    refreshPreview();
+  </script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark"> <!-- data-theme sẽ bị client.js đổi -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title><?= APP_TITLE ?></title>
+  <style><?!= include('styles'); ?></style>
+</head>
+<body>
+  <header class="app-header">
+  <div class="logo">🛒</div>
+  <div class="title">Garena Purchasing System</div>
+
+  <!-- Theme switcher -->
+  <div class="theme-switch">
+    <button class="mode-btn" data-theme="dark" title="Chế độ Tối" aria-label="Dark">
+      <!-- moon -->
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"/></svg>
+    </button>
+    <button class="mode-btn" data-theme="dim" title="Chế độ Dịu (khuyên dùng)">
+      <!-- half -->
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+    <button class="mode-btn" data-theme="light" title="Chế độ Sáng" aria-label="Light">
+      <!-- sun -->
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" fill="none"><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></g></svg>
+    </button>
+  </div>
+
+  <div class="user">
+    <span id="userEmail"></span>
+    <button id="btnReload" class="btn small secondary">Tải lại</button>
+  </div>
+</header>
+
+  <main class="container">
+
+    <!-- ===== FORM HEADER ===== -->
+    <section class="card">
+      <h2>Thông tin đơn hàng</h2>
+      <form id="orderForm" onsubmit="return false;">
+        <div class="grid">
+          <div class="field">
+            <label>MA_DH</label>
+            <input id="MA_DH" readonly placeholder="Tự sinh khi lưu" />
+          </div>
+
+          <div class="field">
+            <label>TIẾN TRÌNH</label>
+            <select id="TIEN_TRINH">
+              <option>Đang xử lý</option>
+              <option>Đang làm mẫu</option>
+              <option>Đã báo giá</option>
+              <option>Đã đặt hàng</option>
+              <option>Đã nhận hàng</option>
+              <option>Đã thanh toán</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>ĐIỂM NHẬN</label>
+            <input id="DIEM_NHAN" />
+          </div>
+
+          <div class="field">
+            <label>NGÀY YC</label>
+            <input id="NGAY_YC" type="date" />
+          </div>
+
+          <div class="field">
+            <label>NGÀY NHẬN</label>
+            <input id="NGAY_NHAN" type="date" />
+          </div>
+
+          <div class="field">
+            <label>EMAIL</label>
+            <input id="EMAIL" type="email" placeholder="Nhập email..." />
+          </div>
+
+          <div class="field">
+            <label>TÊN</label>
+            <input id="TEN" />
+          </div>
+
+          <div class="field">
+            <label>TEAM</label>
+            <select id="TEAM">
+              <option value="">--TEAM--</option>
+              <option>PPT</option>
+              <option>FCO</option>
+              <option>STU</option>
+              <option>ITT</option>
+              <option>AOV</option>
+              <option>FCM</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>TÊN DỰ ÁN</label>
+            <input id="TEN_DU_AN" />
+          </div>
+
+          <div class="field">
+            <label>HẠNG MỤC</label>
+            <select id="HANG_MUC">
+              <option value="Mua sắm/sản xuất">Mua sắm/sản xuất</option>
+              <option value="Dịch vụ">Dịch vụ</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== SUBTABLE ===== -->
+    <section class="card">
+      <h2>Chi tiết hàng hóa / dịch vụ</h2>
+      <table id="linesTable">
+        <thead>
+          <tr>
+            <th>LOẠI_HH</th>
+            <th>TÊN_HÀNG</th>
+            <th>MÔ_TẢ_NGẮN</th>
+            <th>SỐ_LƯỢNG</th>
+            <th>ĐƠN_GIÁ</th>
+            <th>VAT</th>
+            <th>TIỀN_THUẾ</th>
+            <th>THÀNH_TIỀN</th>
+            <th>TỔNG</th>
+            <th>DVT</th>
+            <th>FILE_BG</th>
+            <th>THIẾT_KẾ</th>
+            <th>GHI_CHÚ</th>
+            <th class="col-dv">NGÀY_THUÊ</th>
+            <th class="col-dv">NGÀY_TRẢ</th>
+            <th>SO_PR</th>
+            <th>NCC</th>
+            <th>MASTER_CONTRACT</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="linesBody"></tbody>
+      </table>
+
+      <div class="actions">
+        <button id="addLine" class="btn secondary">+ Thêm dòng hàng hóa</button>
+      </div>
+    </section>
+
+    <!-- ===== ACTION BUTTONS ===== -->
+    <section class="card actions">
+      <button id="btnSave" class="btn primary">💾 Lưu đơn hàng</button>
+      <button id="btnLoading" class="btn disabled hidden">
+        <span class="spinner"></span> Đang lưu...
+      </button>
+      <button id="btnReset" class="btn">Reset</button>
+    </section>
+
+    <!-- ===== SEARCH TABLE ===== -->
+    <section class="card">
+      <h2>Tìm kiếm & Cập nhật dữ liệu</h2>
+      <div class="filters">
+        <input id="fMA_DH" placeholder="Mã đơn..." />
+        <input id="fTEAM" placeholder="Team..." />
+        <input id="fTEN_HANG" placeholder="Tên hàng..." />
+        <input id="fNCC" placeholder="Nhà cung cấp..." />
+        <input id="fTIEN_TRINH" placeholder="Tiến trình..." />
+        <button id="btnSearch" class="btn small">Tìm kiếm</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead id="dataHead">
+            <tr>
+              <th>STT</th>
+              <th>MA_DH</th>
+              <th>TEAM</th>
+              <th>HẠNG MỤC</th>
+              <th>LOẠI_HH</th>
+              <th>TÊN_HÀNG</th>
+              <th>MÔ_TẢ_NGẮN</th>
+              <th>SỐ_LƯỢNG</th>
+              <th>ĐƠN_GIÁ</th>
+              <th>VAT</th>
+              <th>THÀNH TIỀN</th>
+              <th>TỔNG</th>
+              <th>DVT</th>
+              <th>FILE_BG</th>
+              <th>THIẾT_KẾ</th>
+              <th>GHI_CHÚ</th>
+              <th>NGÀY_THUÊ</th>
+              <th>NGÀY_TRẢ</th>
+              <th>SO_PR</th>
+              <th>NCC</th>
+              <th>MASTER_CONTRACT</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="dataBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <button id="prevPage" class="btn small">«</button>
+        <span id="pageInfo"></span>
+        <button id="nextPage" class="btn small">»</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© Garena Purchasing System</span>
+  </footer>
+
+  <script><?!= include('client'); ?></script>
+</body>
+</html>

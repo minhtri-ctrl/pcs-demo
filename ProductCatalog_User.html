@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Product Catalog – Garena Purchasing VN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ──────────────── DESIGN TOKENS ──────────────── */
+:root {
+  --bg:#f0f4fb; --surface:#ffffff; --surface2:#f5f8fd; --surface3:#eaeff8; --surface4:#dde5f3;
+  --text:#0d1422; --text2:#44526a; --text3:#8c97ae;
+  --border:rgba(13,20,34,.07); --border2:rgba(13,20,34,.13);
+  --blue:#2563eb; --blue2:#1d4ed8; --blue-s:rgba(37,99,235,.09); --blue-r:rgba(37,99,235,.22);
+  --teal:#0d9488; --green:#16a34a; --orange:#ea580c; --red:#dc2626; --amber:#d97706;
+  --sh:0 4px 16px rgba(13,20,34,.08); --sh-lg:0 12px 40px rgba(13,20,34,.14); --sh-xl:0 24px 64px rgba(13,20,34,.18);
+  --r:9px; --r-lg:14px; --r-xl:20px;
+  --sb:252px; --font:'Plus Jakarta Sans',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+[data-theme="dark"] {
+  --bg:#07090f; --surface:#0d1420; --surface2:#111c2d; --surface3:#172236; --surface4:#1d2b42;
+  --text:#dde8f8; --text2:#7a8fa8; --text3:#334155;
+  --border:rgba(255,255,255,.053); --border2:rgba(255,255,255,.105);
+  --blue:#3b82f6; --blue2:#2563eb; --blue-s:rgba(59,130,246,.11); --blue-r:rgba(59,130,246,.22);
+  --sh:0 4px 20px rgba(0,0,0,.42); --sh-lg:0 16px 50px rgba(0,0,0,.58); --sh-xl:0 28px 80px rgba(0,0,0,.72);
+}
+[data-theme="soft"] {
+  --bg:#131923; --surface:#1a2434; --surface2:#212f44; --surface3:#2a3a52; --surface4:#334358;
+  --text:#e8f0fc; --text2:#b0bdd4; --text3:#66788a;
+  --border:rgba(255,255,255,.065); --border2:rgba(255,255,255,.125);
+  --blue:#60a5fa; --blue2:#3b82f6; --blue-s:rgba(96,165,250,.13);
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+html,body { height:100% }
+body { font-family:var(--font); font-size:13.5px; line-height:1.55; color:var(--text); background:var(--bg); display:flex; -webkit-font-smoothing:antialiased; }
+::selection { background:var(--blue-s); color:var(--blue) }
+::-webkit-scrollbar { width:5px; height:5px }
+::-webkit-scrollbar-track { background:transparent }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:4px }
+/* ──────────── BOOT SCREEN ──────────── */
+#bootScreen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:9999; transition:opacity .35s }
+.boot-card { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-xl); padding:48px 52px; width:390px; max-width:93vw; text-align:center; box-shadow:var(--sh-xl) }
+.boot-logo { width:60px; height:60px; background:linear-gradient(135deg,var(--blue) 0%,#6366f1 100%); border-radius:18px; display:grid; place-items:center; font-size:22px; font-weight:800; color:#fff; margin:0 auto 22px; box-shadow:0 8px 24px rgba(99,102,241,.42); letter-spacing:-.5px }
+.boot-title { font-size:20px; font-weight:800; color:var(--text); letter-spacing:-.4px; margin-bottom:5px }
+.boot-sub { font-size:12.5px; color:var(--text3); line-height:1.65; margin-bottom:28px }
+.spinner { width:32px; height:32px; border:3px solid var(--border2); border-top-color:var(--blue); border-radius:50%; animation:spin .75s linear infinite; margin:0 auto }
+.boot-err { font-size:12.5px; color:var(--red); margin-top:14px; min-height:18px; line-height:1.5 }
+@keyframes spin { to { transform:rotate(360deg) } }
+/* ──────────── SIDEBAR ──────────── */
+.sidebar { width:var(--sb); min-height:100vh; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; left:0; top:0; z-index:200; transition:transform .26s cubic-bezier(.4,0,.2,1) }
+.sb-header { display:flex; align-items:center; gap:11px; padding:18px 14px 15px; border-bottom:1px solid var(--border) }
+.sb-mark { width:38px; height:38px; background:linear-gradient(135deg,var(--blue),#6366f1); border-radius:11px; display:grid; place-items:center; font-size:14px; font-weight:800; color:#fff; flex-shrink:0; box-shadow:0 4px 12px rgba(99,102,241,.38) }
+.sb-title { font-size:13.5px; font-weight:800; color:var(--text); letter-spacing:-.3px; line-height:1.2 }
+.sb-sub { font-size:9px; color:var(--text3); letter-spacing:.5px; text-transform:uppercase; font-weight:700; margin-top:1px }
+.sb-themes { display:flex; gap:3px; padding:8px 10px; border-bottom:1px solid var(--border) }
+.theme-btn { flex:1; padding:5px 4px; border-radius:5px; font-size:10.5px; font-weight:600; color:var(--text3); cursor:pointer; border:none; background:transparent; font-family:var(--font); transition:.14s; white-space:nowrap }
+.theme-btn.active,.theme-btn:hover { background:var(--surface3); color:var(--text) }
+.sb-nav { flex:1; padding:7px 8px; overflow-y:auto }
+.sb-section { font-size:9.5px; font-weight:700; color:var(--text3); letter-spacing:1px; text-transform:uppercase; padding:11px 8px 5px }
+.sb-btn { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:500; color:var(--text2); transition:all .14s; margin-bottom:1px; position:relative; user-select:none; border:none; background:transparent; font-family:var(--font); width:100%; text-align:left }
+.sb-btn:hover { background:var(--surface2); color:var(--text) }
+.sb-btn.active { background:var(--blue-s); color:var(--blue) }
+.sb-btn.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:18px; background:var(--blue); border-radius:0 3px 3px 0 }
+.sb-ico { width:28px; height:28px; display:grid; place-items:center; border-radius:7px; font-size:15px; flex-shrink:0 }
+.sb-btn.active .sb-ico { background:var(--blue); color:#fff; font-size:13px }
+.sb-count { margin-left:auto; background:var(--red); color:#fff; font-size:9.5px; font-weight:700; padding:1px 6px; border-radius:999px; min-width:18px; text-align:center; flex-shrink:0 }
+.sb-count.teal { background:var(--teal) }
+.sb-footer { padding:12px 12px; border-top:1px solid var(--border) }
+.sb-user { display:flex; align-items:center; gap:9px }
+.sb-avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--teal)); display:grid; place-items:center; font-size:12px; font-weight:700; color:#fff; flex-shrink:0 }
+.sb-uname { font-size:12px; font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:108px }
+.sb-uemail { font-size:10px; color:var(--text3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:108px }
+.sb-logout { margin-left:auto; padding:5px 9px; background:transparent; border:1px solid var(--border2); border-radius:7px; font-size:11px; color:var(--text3); cursor:pointer; font-family:var(--font); transition:.14s; flex-shrink:0 }
+.sb-logout:hover { background:rgba(220,38,38,.1); color:var(--red); border-color:rgba(220,38,38,.28) }
+/* ──────────── MAIN LAYOUT ──────────── */
+.main { margin-left:var(--sb); flex:1; display:flex; flex-direction:column; min-height:100vh }
+.topbar { height:54px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 22px; gap:12px; position:sticky; top:0; z-index:100 }
+.topbar-title { font-size:14px; font-weight:700; color:var(--text) }
+.topbar-sep { width:1px; height:16px; background:var(--border2); flex-shrink:0 }
+.topbar-path { font-size:12px; color:var(--text3) }
+.topbar-r { margin-left:auto; display:flex; align-items:center; gap:10px }
+.live-dot { font-size:11px; font-weight:700; padding:3px 11px; border-radius:999px; background:rgba(22,163,74,.11); color:var(--green) }
+.page-wrap { padding:22px 26px; flex:1 }
+/* ──────────── STATS ROW ──────────── */
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:22px }
+.stat { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:14px 16px; transition:.15s }
+.stat:hover { border-color:var(--border2) }
+.stat-lbl { font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--text3); margin-bottom:7px }
+.stat-val { font-size:24px; font-weight:800; color:var(--text); font-family:var(--mono); letter-spacing:-.8px; line-height:1 }
+.stat-sub { font-size:11px; color:var(--text3); margin-top:4px }
+/* ──────────── SEARCH + FILTERS ──────────── */
+.search-wrap { position:relative; margin-bottom:12px }
+.search-input { width:100%; padding:10px 16px 10px 44px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-lg); font-size:13.5px; font-family:var(--font); color:var(--text); outline:none; transition:.15s }
+.search-input::placeholder { color:var(--text3) }
+.search-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-s) }
+.search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:17px; color:var(--text3); pointer-events:none }
+.search-clear { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--text3); font-size:18px; display:none; line-height:1; padding:0 }
+.cat-pills { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px }
+.cat-pill { padding:5px 13px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--border2); color:var(--text3); cursor:pointer; transition:.14s; background:transparent; white-space:nowrap }
+.cat-pill:hover { border-color:var(--blue); color:var(--blue) }
+.cat-pill.active { background:var(--blue); color:#fff; border-color:var(--blue) }
+.filter-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; align-items:center }
+/* Combo = dropdown + free text */
+.combo-wrap { position:relative; flex:1; min-width:145px }
+.combo-inp { width:100%; padding:7px 28px 7px 12px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); font-size:13px; font-family:var(--font); color:var(--text); outline:none; transition:.15s; cursor:text }
+.combo-inp:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-s) }
+.combo-arrow { position:absolute; right:9px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--text3); font-size:10px }
+.combo-drop { position:absolute; top:calc(100% + 5px); left:0; right:0; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); box-shadow:var(--sh-lg); z-index:400; max-height:210px; overflow-y:auto; display:none }
+.combo-drop.open { display:block }
+.c-opt { padding:8px 13px; font-size:13px; color:var(--text2); cursor:pointer; transition:.11s }
+.c-opt:hover { background:var(--surface2); color:var(--text) }
+.c-opt.all { color:var(--text3); font-style:italic }
+.fb { padding:7px 14px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); font-size:13px; font-family:var(--font); color:var(--text2); cursor:pointer; transition:.14s; white-space:nowrap }
+.fb:hover { background:var(--surface2) }
+.fb.primary { background:var(--blue); color:#fff; border-color:var(--blue) }
+.fb.primary:hover { background:var(--blue2) }
+.result-count { font-size:12px; color:var(--text3); white-space:nowrap; margin-left:auto }
+.view-switch { display:flex; gap:2px; background:var(--surface3); border-radius:8px; padding:3px; flex-shrink:0 }
+.view-btn { padding:5px 11px; border-radius:6px; font-size:12px; font-weight:600; color:var(--text3); cursor:pointer; border:none; background:transparent; font-family:var(--font); transition:.13s }
+.view-btn.active { background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(13,20,34,.07) }
+/* ──────────── PRODUCT CARDS ──────────── */
+.product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(228px,1fr)); gap:14px }
+.pcard { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; cursor:pointer; transition:all .18s; display:flex; flex-direction:column }
+.pcard:hover { border-color:var(--border2); box-shadow:var(--sh); transform:translateY(-2px) }
+.pcard-img { aspect-ratio:4/3; background:var(--surface3); overflow:hidden; position:relative }
+.pcard-img img { width:100%; height:100%; object-fit:cover; transition:transform .3s; display:block }
+.pcard:hover .pcard-img img { transform:scale(1.06) }
+.pcard-img-ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:38px; color:var(--text3) }
+.pcard-badge { position:absolute; top:8px; right:8px }
+.sbadge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:5px }
+.s-ok { background:rgba(22,163,74,.15); color:var(--green) }
+.s-low { background:rgba(234,88,12,.15); color:var(--orange) }
+.s-out { background:rgba(220,38,38,.12); color:var(--red) }
+.pcard-body { padding:13px 14px; flex:1; display:flex; flex-direction:column; gap:4px }
+.pcard-loai { font-size:10.5px; font-weight:700; color:var(--blue); background:var(--blue-s); padding:2px 8px; border-radius:4px; align-self:flex-start; letter-spacing:.2px; white-space:nowrap }
+.pcard-name { font-size:13.5px; font-weight:700; color:var(--text); line-height:1.35; margin-top:3px }
+.pcard-project { font-size:11.5px; color:var(--text3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px }
+.pcard-desc { font-size:12px; color:var(--text3); line-height:1.46; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.pcard-foot { margin-top:auto; padding-top:9px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:4px }
+.pcard-price { font-size:14px; font-family:var(--mono); font-weight:700; color:var(--teal) }
+.pcard-dvt { font-size:11px; color:var(--text3); background:var(--surface2); padding:2px 7px; border-radius:4px }
+.pcard-ncc { font-size:11.5px; color:var(--text2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.pcard-pr { font-size:10.5px; color:var(--text3); font-family:var(--mono) }
+/* ──────────── LIST VIEW ──────────── */
+.plist { display:flex; flex-direction:column; gap:8px }
+.plist-item { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); display:flex; align-items:center; gap:14px; padding:12px 16px; cursor:pointer; transition:all .15s }
+.plist-item:hover { border-color:var(--border2); box-shadow:0 2px 8px rgba(13,20,34,.06) }
+.plist-thumb { width:62px; height:62px; border-radius:var(--r); overflow:hidden; flex-shrink:0; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--text3) }
+.plist-thumb img { width:100%; height:100%; object-fit:cover; display:block }
+.plist-body { flex:1; min-width:0 }
+.plist-name { font-size:13.5px; font-weight:700; color:var(--text) }
+.plist-meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:3px }
+.tag { font-size:10.5px; font-weight:600; padding:2px 8px; border-radius:4px }
+.t-blue { background:var(--blue-s); color:var(--blue) }
+.t-teal { background:rgba(13,148,136,.1); color:var(--teal) }
+.t-green { background:rgba(22,163,74,.1); color:var(--green) }
+.t-red { background:rgba(220,38,38,.1); color:var(--red) }
+.t-orange { background:rgba(234,88,12,.1); color:var(--orange) }
+.plist-desc { font-size:12px; color:var(--text3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px }
+.plist-r { text-align:right; flex-shrink:0 }
+.plist-price { font-size:14px; font-family:var(--mono); font-weight:700; color:var(--teal) }
+.plist-ncc { font-size:11px; color:var(--text3); margin-top:2px }
+.plist-pr { font-size:10.5px; color:var(--text3); font-family:var(--mono); margin-top:1px }
+/* ──────────── MODAL ──────────── */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.62); display:flex; align-items:center; justify-content:center; z-index:600; padding:16px; opacity:0; pointer-events:none; transition:opacity .22s; backdrop-filter:blur(3px) }
+.modal-overlay.open { opacity:1; pointer-events:all }
+.modal-box { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-xl); width:100%; max-width:min(1240px,96vw); max-height:91vh; overflow-y:auto; position:relative; box-shadow:var(--sh-xl); transform:translateY(18px) scale(.97); transition:transform .24s }
+.modal-overlay.open .modal-box { transform:translateY(0) scale(1) }
+.modal-close { position:sticky; top:13px; float:right; margin:13px 14px -28px 0; z-index:10; width:32px; height:32px; background:var(--surface3); border:1px solid var(--border2); border-radius:50%; display:grid; place-items:center; cursor:pointer; font-size:16px; color:var(--text3); transition:.14s; flex-shrink:0 }
+.modal-close:hover { background:rgba(220,38,38,.12); color:var(--red) }
+.modal-img { background:var(--surface3); cursor:zoom-in; overflow:hidden; position:relative }
+.modal-img img { width:100%; max-height:340px; object-fit:contain; display:block; transition:transform .25s }
+.modal-img:hover img { transform:scale(1.025) }
+.modal-img-ph { height:180px; display:flex; align-items:center; justify-content:center; font-size:70px; color:var(--text3) }
+.zoom-hint { position:absolute; bottom:10px; right:12px; font-size:11px; background:rgba(0,0,0,.48); color:#fff; padding:3px 10px; border-radius:99px; pointer-events:none }
+.modal-body { padding:20px 26px 30px }
+.modal-loai { font-size:11px; font-weight:700; color:var(--blue); background:var(--blue-s); padding:3px 10px; border-radius:5px; display:inline-block; margin-bottom:11px }
+.modal-name { font-size:21px; font-weight:800; color:var(--text); letter-spacing:-.5px; line-height:1.2; margin-bottom:7px }
+.modal-project { font-size:13px; color:var(--text3); margin-bottom:13px }
+.modal-desc { font-size:13.5px; color:var(--text2); line-height:1.68; margin-bottom:20px; background:var(--surface2); padding:13px 15px; border-radius:var(--r); border-left:3px solid var(--blue-r) }
+.modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px }
+.mf { background:var(--surface2); border-radius:var(--r); padding:12px 15px }
+.mf-lbl { font-size:10px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.65px; margin-bottom:4px }
+.mf-val { font-size:13.5px; font-weight:600; color:var(--text) }
+.mf-val.mono { font-family:var(--mono); color:var(--teal) }
+.mf-val.c-green { color:var(--green) }
+.mf-val.c-orange { color:var(--orange) }
+.mf-val.c-red { color:var(--red) }
+.ncc-card { background:var(--surface2); border:1px solid var(--border); border-radius:var(--r-lg); padding:14px 16px; display:flex; align-items:center; gap:12px }
+.ncc-av { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--blue)); display:grid; place-items:center; font-size:14px; font-weight:800; color:#fff; flex-shrink:0 }
+/* ──────────── LIGHTBOX ──────────── */
+.lightbox { position:fixed; inset:0; background:rgba(0,0,0,.94); z-index:999; display:none; align-items:center; justify-content:center; cursor:zoom-out }
+.lightbox.open { display:flex }
+.lb-img { max-width:96vw; max-height:94vh; border-radius:var(--r); object-fit:contain; box-shadow:0 0 80px rgba(0,0,0,.7) }
+.lb-close { position:absolute; top:16px; right:22px; color:#fff; font-size:32px; cursor:pointer; background:none; border:none; line-height:1; opacity:.8 }
+.lb-close:hover { opacity:1 }
+/* ──────────── WAREHOUSE TABLE ──────────── */
+.tbl-wrap { overflow-x:auto; border-radius:var(--r-lg); border:1px solid var(--border) }
+.tbl-wrap table { min-width:1200px }
+table { width:100%; border-collapse:collapse; font-size:13px }
+thead { background:var(--surface2) }
+th { padding:10px 12px; text-align:left; font-size:10.5px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.5px; border-bottom:1px solid var(--border); white-space:nowrap; position:sticky; top:0; z-index:10; background:var(--surface2) }
+td { padding:9px 12px; border-bottom:1px solid var(--border); color:var(--text2); vertical-align:middle }
+tr:last-child td { border-bottom:none }
+tr:hover td { background:var(--surface2) }
+th.sort { cursor:pointer; user-select:none }
+th.sort:hover { color:var(--text) }
+.track-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px }
+.track-tabs { display:flex; gap:2px; background:var(--surface3); border-radius:8px; padding:3px; flex-shrink:0 }
+.track-tab { padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; color:var(--text3); cursor:pointer; border:none; background:transparent; font-family:var(--font); transition:.13s }
+.track-tab.active { background:var(--surface); color:var(--text); box-shadow:0 1px 3px rgba(13,20,34,.07) }
+.order-code { font-family:var(--mono); color:var(--blue); font-weight:800; font-size:12px }
+.order-title { font-weight:700; color:var(--text); max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.order-sub { font-size:11.5px; color:var(--text3); margin-top:2px; max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.order-status { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap }
+.order-status::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor }
+.os-new { background:var(--blue-s); color:var(--blue) }
+.os-work { background:rgba(234,88,12,.13); color:var(--orange) }
+.os-done { background:rgba(22,163,74,.12); color:var(--green) }
+.os-pay { background:rgba(13,148,136,.12); color:var(--teal) }
+.os-risk { background:rgba(220,38,38,.12); color:var(--red) }
+.line-thumb { width:34px; height:34px; border-radius:7px; background:var(--surface3); display:grid; place-items:center; color:var(--text3); overflow:hidden; flex-shrink:0 }
+.line-thumb img { width:100%; height:100%; object-fit:cover; display:block }
+.detail-lines { display:flex; flex-direction:column; gap:8px; margin-top:14px }
+.detail-line { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border) }
+.detail-line:last-child { border-bottom:none }
+.order-row-click { cursor:pointer }
+.order-row-click:hover td { background:var(--surface2) }
+.detail-table-wrap { margin-top:14px; border:1px solid var(--border); border-radius:var(--r-lg); overflow:auto; background:var(--surface); max-height:56vh; overscroll-behavior:contain }
+.detail-table { min-width:1320px }
+.detail-table th { position:sticky; top:0 }
+.detail-table td { vertical-align:top }
+/* ── Ghi chú tooltip ── */
+.gc-cell { max-width:180px; position:relative }
+.gc-preview { cursor:default; font-size:12px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; max-width:170px }
+.gc-preview::after { content:attr(data-full); position:absolute; left:0; top:100%; z-index:999; background:#1e293b; color:#f8fafc; font-size:12px; line-height:1.5; padding:8px 12px; border-radius:8px; white-space:pre-wrap; word-break:break-word; max-width:320px; width:max-content; box-shadow:0 4px 18px rgba(0,0,0,.35); pointer-events:none; opacity:0; transition:opacity .15s; margin-top:4px }
+.gc-preview:hover::after { opacity:1 }
+.detail-item-name { font-weight:800; color:var(--text); line-height:1.35 }
+.detail-item-sub { font-size:11.5px; color:var(--text3); margin-top:3px; line-height:1.45 }
+.supplier-lines { display:flex; flex-direction:column; gap:3px; min-width:150px; white-space:normal }
+.supplier-line { line-height:1.35; word-break:break-word }
+/* ──────────── SUPPLIER GRID ──────────── */
+.sup-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(285px,1fr)); gap:12px }
+.sup-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:18px; cursor:pointer; transition:all .16s }
+.sup-card:hover { border-color:var(--blue); box-shadow:var(--sh) }
+.sup-av { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--teal)); display:grid; place-items:center; font-size:15px; font-weight:800; color:#fff; flex-shrink:0 }
+.sup-expand { margin-top:14px; border-top:1px solid var(--border); padding-top:12px; display:none }
+.sup-expand.open { display:block }
+.sp-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--border) }
+.sp-row:last-child { border-bottom:none }
+.sp-thumb { width:36px; height:36px; border-radius:7px; flex-shrink:0; background:var(--surface3); display:flex; align-items:center; justify-content:center; font-size:17px; color:var(--text3); overflow:hidden }
+.sp-thumb img { width:100%; height:100%; object-fit:cover; display:block }
+/* ──────────── PAGINATION ──────────── */
+.pagination { display:flex; align-items:center; gap:6px; margin-top:22px; justify-content:center; flex-wrap:wrap }
+.pg-btn { padding:6px 12px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r); font-size:12.5px; font-family:var(--font); color:var(--text2); cursor:pointer; transition:.14s }
+.pg-btn:hover:not(:disabled) { background:var(--surface2) }
+.pg-btn:disabled { opacity:.4; cursor:not-allowed }
+.pg-btn.active { background:var(--blue); color:#fff; border-color:var(--blue) }
+/* ──────────── PAGE HEADER ──────────── */
+.page-hd { margin-bottom:20px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.page-hd h1 { font-size:19px; font-weight:800; color:var(--text); letter-spacing:-.5px }
+.page-hd p { font-size:13px; color:var(--text3); margin-top:3px }
+/* ──────────── EMPTY / LOADING ──────────── */
+.empty { text-align:center; padding:70px 20px; color:var(--text3) }
+.empty-icon { font-size:52px; margin-bottom:14px }
+.empty-title { font-size:16px; font-weight:700; color:var(--text); margin-bottom:6px }
+.empty-sub { font-size:13px }
+/* ──────────── TOAST ──────────── */
+.toast-wrap { position:fixed; bottom:22px; right:22px; z-index:998; display:flex; flex-direction:column; gap:8px; pointer-events:none }
+.toast { padding:10px 16px; background:var(--surface); border:1px solid var(--border2); border-radius:11px; font-size:13px; color:var(--text); box-shadow:var(--sh); animation:toastIn .2s ease; pointer-events:all; max-width:350px }
+.toast.success { border-left:3px solid var(--green) }
+.toast.error { border-left:3px solid var(--red) }
+.toast.info { border-left:3px solid var(--blue) }
+@keyframes toastIn { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+/* ──────────── MOBILE ──────────── */
+.mob-toggle { width:34px; height:34px; display:none; align-items:center; justify-content:center; border:1px solid var(--border2); border-radius:8px; cursor:pointer; font-size:18px; color:var(--text2); background:transparent }
+@media (max-width:768px) {
+  .sidebar { transform:translateX(-100%) }
+  .sidebar.open { transform:translateX(0) }
+  .main { margin-left:0 }
+  .mob-toggle { display:flex }
+  .modal-grid { grid-template-columns:1fr }
+  .product-grid { grid-template-columns:repeat(auto-fill,minmax(155px,1fr)) }
+  .page-wrap { padding:14px 15px }
+  .stats-row { grid-template-columns:repeat(2,1fr) }
+}
+
+@media (max-width:640px) {
+  html,body { width:100%; overflow-x:hidden }
+  body { display:block; font-size:13px }
+  .boot-card { width:calc(100vw - 24px); padding:34px 24px; border-radius:14px }
+  .sidebar {
+    width:min(86vw,300px);
+    box-shadow:var(--sh-xl);
+  }
+  .sidebar.open::after {
+    content:'';
+    position:fixed;
+    inset:0;
+    left:100%;
+    width:100vw;
+    background:rgba(0,0,0,.46);
+  }
+  .sb-header { padding:13px 14px }
+  .sb-themes { padding:8px; gap:5px }
+  .theme-btn { min-height:34px; font-size:11px }
+  .sb-btn { min-height:42px; font-size:13px }
+  .main { width:100%; min-width:0 }
+  .topbar {
+    height:auto;
+    min-height:54px;
+    padding:9px 10px;
+    gap:8px;
+  }
+  .topbar-title {
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .topbar-sep,.topbar-path { display:none }
+  .topbar-r { margin-left:0 }
+  .live-dot { padding:3px 8px; font-size:10.5px }
+  .page-wrap { padding:12px 10px 42px }
+  .page-hd { margin-bottom:14px }
+  .page-hd h1 { font-size:17px }
+  .page-hd p { font-size:12px }
+  .stats-row { grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px }
+  .stat { padding:11px 12px; border-radius:10px }
+  .stat-val { font-size:20px }
+  .search-input {
+    min-height:44px;
+    font-size:16px;
+    border-radius:10px;
+  }
+  .cat-pills,.filter-bar,.track-tools {
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    padding-bottom:4px;
+    margin-left:-10px;
+    margin-right:-10px;
+    padding-left:10px;
+    padding-right:10px;
+    scrollbar-width:none;
+  }
+  .cat-pills::-webkit-scrollbar,
+  .filter-bar::-webkit-scrollbar,
+  .track-tools::-webkit-scrollbar { display:none }
+  .cat-pill,.fb,.track-tab,.view-btn { min-height:34px; flex:0 0 auto }
+  .combo-wrap { flex:0 0 78vw; min-width:0 }
+  .combo-inp { min-height:38px; font-size:16px }
+  .result-count { flex:0 0 auto; margin-left:0; align-self:center }
+  .view-switch,.track-tabs { flex:0 0 auto }
+  .product-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .pcard { border-radius:10px }
+  .pcard-body { padding:10px }
+  .pcard-name { font-size:12.5px }
+  .pcard-desc,.pcard-project,.pcard-ncc { font-size:11px }
+  .pcard-price { font-size:12.5px }
+  .plist-item {
+    align-items:flex-start;
+    gap:10px;
+    padding:10px;
+    border-radius:10px;
+  }
+  .plist-thumb { width:54px; height:54px }
+  .plist-r {
+    width:100%;
+    text-align:left;
+    margin-left:64px;
+  }
+  .sup-grid { grid-template-columns:1fr; gap:10px }
+  .sup-card { padding:14px; border-radius:10px }
+  .modal-overlay {
+    align-items:stretch;
+    padding:0;
+  }
+  .modal-box {
+    max-width:none;
+    width:100vw;
+    max-height:100vh;
+    min-height:100vh;
+    border-radius:0;
+  }
+  .modal-body { padding:16px 14px 26px }
+  .modal-name { font-size:18px }
+  .modal-img img { max-height:260px }
+  .modal-grid { grid-template-columns:1fr; gap:8px }
+  .ncc-card { align-items:flex-start; border-radius:10px }
+  .detail-table-wrap,
+  .tbl-wrap {
+    overflow:visible;
+    border:0;
+    border-radius:0;
+  }
+  .tbl-wrap table,
+  .detail-table {
+    min-width:0!important;
+  }
+  .mobile-card-table {
+    min-width:0!important;
+    width:100%!important;
+    border-collapse:separate!important;
+    border-spacing:0 10px!important;
+  }
+  .mobile-card-table thead { display:none!important }
+  .mobile-card-table tbody,
+  .mobile-card-table tr,
+  .mobile-card-table td {
+    display:block;
+    width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+  }
+  .mobile-card-table tbody tr {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    box-shadow:var(--sh);
+    padding:8px 0;
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  .mobile-card-table tbody tr:hover td { background:transparent!important }
+  .mobile-card-table tbody td {
+    border:0!important;
+    padding:7px 12px!important;
+    text-align:left!important;
+    white-space:normal!important;
+    word-break:break-word;
+  }
+  .mobile-card-table tbody td:not(:empty) {
+    display:grid;
+    grid-template-columns:minmax(92px,36%) minmax(0,1fr);
+    gap:10px;
+    align-items:start;
+  }
+  .mobile-card-table tbody td::before {
+    content:attr(data-label);
+    color:var(--text3);
+    font-size:10.5px;
+    font-weight:800;
+    text-transform:uppercase;
+    line-height:1.35;
+  }
+  .mobile-card-table tbody td[data-label=""],
+  .mobile-card-table tbody td[data-label=" "],
+  .mobile-card-table td[colspan] {
+    display:block!important;
+    text-align:center!important;
+  }
+  .mobile-card-table tbody td[data-label=""]::before,
+  .mobile-card-table tbody td[data-label=" "]::before,
+  .mobile-card-table td[colspan]::before { display:none!important }
+  .pagination { gap:5px; margin-top:14px }
+  .pg-btn { flex:1 1 auto; min-height:34px }
+  .toast-wrap { left:10px; right:10px; bottom:10px }
+  .toast { max-width:none; width:100% }
+}
+</style>
+</head>
+<body>
+
+<!-- BOOT -->
+<div id="bootScreen">
+  <div class="boot-card">
+    <div class="boot-logo">G</div>
+    <div class="boot-title">Product Catalog</div>
+    <div class="boot-sub">Garena Purchasing VN<br>Xác thực tài khoản Google...</div>
+    <div class="spinner"></div>
+    <div class="boot-err" id="bootErr"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;width:100%">
+  <nav class="sidebar" id="sb">
+    <div class="sb-header">
+      <div class="sb-mark">G</div>
+      <div>
+        <div class="sb-title">Product Catalog</div>
+        <div class="sb-sub">Garena Purchasing VN</div>
+      </div>
+    </div>
+    <div class="sb-themes">
+      <button class="theme-btn" data-t="light" onclick="setTheme('light')">&#9728; Sáng</button>
+      <button class="theme-btn active" data-t="dark" onclick="setTheme('dark')">&#9790; Tối</button>
+      <button class="theme-btn" data-t="soft" onclick="setTheme('soft')">&#127787; Dịu</button>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Danh mục</div>
+      <button class="sb-btn active" id="nav-products" onclick="showPage('products')">
+        <span class="sb-ico">&#128230;</span> Hàng hóa
+        <span class="sb-count" id="cnt-products">0</span>
+      </button>
+      <button class="sb-btn" id="nav-orders" onclick="showPage('orders')">
+        <span class="sb-ico">&#128221;</span> Đơn của tôi
+        <span class="sb-count teal" id="cnt-orders">0</span>
+      </button>
+      <button class="sb-btn active" id="cat-all" onclick="filterByCat(null)" style="display:none">
+        <span class="sb-ico">&#128313;</span> Tất cả
+      </button>
+      <div id="cat-nav" style="display:none"></div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-av">G</div>
+        <div style="min-width:0">
+          <div class="sb-uname" id="sb-name">—</div>
+          <div class="sb-uemail" id="sb-email">—</div>
+        </div>
+        <button class="sb-logout" onclick="location.reload()">&#8617;</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="mob-toggle" onclick="document.getElementById('sb').classList.toggle('open')">&#9776;</button>
+      <span class="topbar-title" id="topbar-title">Hàng hóa</span>
+      <span class="topbar-sep"></span>
+      <span class="topbar-path" id="topbar-path">Tất cả danh mục</span>
+      <div class="topbar-r"><span class="live-dot">&#9679; Live</span></div>
+    </div>
+
+    <div class="page-wrap">
+      <!-- PRODUCTS PAGE -->
+      <div id="page-products">
+        <div class="page-hd">
+          <div>
+            <h1>Danh mục hàng hóa</h1>
+            <p>Thông tin hàng hóa của tôi lấy trực tiếp từ sheet DATA</p>
+          </div>
+        </div>
+        <div class="stats-row" id="stats-row"></div>
+        <div class="search-wrap">
+          <span class="search-icon">&#128269;</span>
+          <input class="search-input" id="f-search" type="text"
+            placeholder="Tìm tên hàng, mô tả, NCC, PR/PO, dự án, năm SX, mã hàng, nhóm..."
+            autocomplete="off"
+            oninput="debouncedSearch()">
+          <button class="search-clear" id="search-clear" onclick="clearSearch()">&#10005;</button>
+        </div>
+        <div class="cat-pills" id="cat-pills"></div>
+        <div class="filter-bar">
+          <div class="combo-wrap">
+            <input class="combo-inp" id="c-loai" placeholder="Nhóm hàng..." autocomplete="off"
+              oninput="comboFilter('loai')" onfocus="comboOpen('loai')" onblur="comboBlur('loai')">
+            <span class="combo-arrow">&#9660;</span>
+            <div class="combo-drop" id="cd-loai"></div>
+          </div>
+          <button class="fb" onclick="clearAllFilters()">&#10005; Xóa lọc</button>
+          <span class="result-count" id="result-count"></span>
+          <div class="view-switch">
+            <button class="view-btn active" id="btn-grid" onclick="setView('grid')">&#8862; Lưới</button>
+            <button class="view-btn" id="btn-list" onclick="setView('list')">&#8801; Danh sách</button>
+          </div>
+        </div>
+        <div id="products-container"></div>
+        <div class="pagination" id="paginator"></div>
+      </div>
+
+      <!-- WAREHOUSE PAGE -->
+      <div id="page-warehouse" style="display:none">
+        <div class="page-hd">
+          <div>
+            <h1>Tồn kho</h1>
+            <p>Sheet HANG_TON — MHH · KHO · TEAM · SL Nhập / Xuất / Tồn · Đơn giá · NCC · PM</p>
+          </div>
+          <button class="fb primary" onclick="reloadWH()">&#8634; Tải lại</button>
+        </div>
+        <div class="search-wrap" style="margin-bottom:14px">
+          <span class="search-icon">&#128269;</span>
+          <input class="search-input" id="f-wh" type="text"
+            placeholder="Tìm MHH, tên hàng, kho, team, NCC, PR..." oninput="renderWH()">
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th class="sort" onclick="sortWH('mhh')">MHH <span id="sw-mhh"></span></th>
+              <th class="sort" onclick="sortWH('tenHang')">Tên hàng <span id="sw-tenHang"></span></th>
+              <th class="sort" onclick="sortWH('team')">Team <span id="sw-team"></span></th>
+              <th>Kho</th>
+              <th>DVT</th>
+              <th class="sort" onclick="sortWH('nhap')">SL Nhập <span id="sw-nhap"></span></th>
+              <th class="sort" onclick="sortWH('xuat')">SL Xuất <span id="sw-xuat"></span></th>
+              <th class="sort" onclick="sortWH('soLuong')">Tồn kho <span id="sw-soLuong"></span></th>
+              <th class="sort" onclick="sortWH('donGia')">Đơn giá <span id="sw-donGia"></span></th>
+              <th>Thuế</th>
+              <th class="sort" onclick="sortWH('tongTien')">Tổng tiền <span id="sw-tongTien"></span></th>
+              <th>Số PR</th>
+              <th>NCC</th>
+              <th>PM</th>
+            </tr></thead>
+            <tbody id="wh-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ORDERS PAGE -->
+      <div id="page-orders" style="display:none">
+        <div class="page-hd">
+          <div>
+            <h1>Đơn hàng của tôi</h1>
+            <p>Tracking đơn hàng theo email đặt hàng; whitelist được xem toàn bộ.</p>
+          </div>
+          <button class="fb primary" onclick="reloadOrders()">&#8634; Tải lại</button>
+        </div>
+        <div id="order-access-note" style="font-size:12px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;margin:-8px 0 14px"></div>
+        <div class="stats-row" id="order-stats-row"></div>
+        <div class="track-tools">
+          <div class="search-wrap" style="flex:1;min-width:240px;margin-bottom:0">
+            <span class="search-icon">&#128269;</span>
+            <input class="search-input" id="f-orders" type="text"
+              placeholder="Tìm mã đơn, hàng hóa, NCC, PR, dự án..."
+              autocomplete="off"
+              oninput="scheduleOrderSearch()"
+              onpaste="scheduleOrderSearch()"
+              onchange="scheduleOrderSearch()"
+              onkeydown="orderSearchKey(event)">
+          </div>
+          <button class="fb primary" onclick="runOrderSearch()">Tìm</button>
+          <button class="fb" onclick="clearOrderSearch()">&#10005; Xóa</button>
+          <select class="fb" id="f-order-status" onchange="renderOrders()">
+            <option value="">Tất cả trạng thái</option>
+          </select>
+          <span class="result-count" id="order-result-count"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead id="orders-head"></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUPPLIERS PAGE -->
+      <div id="page-suppliers" style="display:none">
+        <div class="page-hd">
+          <div>
+            <h1>Nhà cung ứng</h1>
+            <p>Click vào thẻ để xem danh sách mặt hàng đã cung cấp</p>
+          </div>
+        </div>
+        <div class="search-wrap" style="margin-bottom:14px">
+          <span class="search-icon">&#128269;</span>
+          <input class="search-input" id="f-sup" type="text"
+            placeholder="Tìm tên nhà cung ứng..." oninput="renderSuppliers()">
+        </div>
+        <div class="sup-grid" id="sup-grid"></div>
+      </div>
+    </div><!-- /page-wrap -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLB()">
+  <button class="lb-close" onclick="closeLB()">&#10005;</button>
+  <img class="lb-img" id="lb-img" src="" alt="">
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   CONSTANTS & STATE
+═══════════════════════════════════════════ */
+const ICONS = {
+  'Vật phẩm':'🎁','May mặc':'👕','In ấn':'🖨️','Bao bì':'📦',
+  'POSM / Trưng bày':'🗺️','Quà tặng':'🎀','SIM / Thẻ':'📱',
+  'Phần mềm':'💻','Thiết bị điện tử':'🔌','Thiết bị văn phòng':'🖊️',
+  'Nội thất / Setup':'🪑','Vật tư / Công cụ':'🔧',
+  'Dịch vụ sản xuất':'⚙️','Dịch vụ sự kiện':'🎪',
+  'Dịch vụ vận chuyển':'🚛','Khác':'📋'
+};
+const APP = {
+  user: null,
+  items: [],
+  wh: [],
+  orders: [],
+  orderLines: [],
+  orderView: 'orders',
+  canViewAllOrders: false,
+  orderDebug: null,
+  suppliers: {},
+  filtered: [],
+  view: 'grid',
+  page: 1,
+  pageSize: 24,
+  cat: null,
+  whSort: { col:'maHang', dir:'asc' },
+  comboOpts: { loai:[], ncc:[] }
+};
+
+/* ═══════════════════════════════════════════
+   THEME
+═══════════════════════════════════════════ */
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+  try { localStorage.setItem('cat_theme', t); } catch(e) {}
+}
+(function() { try { const t = localStorage.getItem('cat_theme'); if(t) setTheme(t); } catch(e) {} })();
+
+/* ═══════════════════════════════════════════
+   BOOT — GAS auto-init
+═══════════════════════════════════════════ */
+
+window.addEventListener('load', function() {
+  if (typeof google !== 'undefined' && google.script) {
+    // Auth đã được xử lý ở doGet (server-side) trước khi HTML này được serve.
+    // Nếu tới đây thì user đã có quyền → gọi bootstrap thẳng.
+    google.script.run
+      .withSuccessHandler(onBoot)
+      .withFailureHandler(function(e) {
+        const msg = (e && e.message) ? e.message : 'Lỗi kết nối Apps Script.';
+        document.getElementById('bootErr').textContent = '❌ ' + msg;
+        const sp = document.querySelector('#bootScreen .spinner');
+        if (sp) sp.style.display = 'none';
+      })
+      .catalogBootstrap();
+  } else {
+    // Local dev / preview fallback
+    setTimeout(() => onBoot({ success:true, data:{
+      userEmail: 'demo@garena.vn',
+      items: MOCK_ITEMS(),
+      whItems: [],
+      orders: MOCK_ORDERS().orders,
+      orderLines: MOCK_ORDERS().orderLines,
+      orderStats: MOCK_ORDERS().stats,
+      canViewAllOrders: false,
+      orderDebug: { activeEmail:'demo@garena.vn', totalDataRows:3, emailMatches:3, whitelistMatches:0, allowedRows:3, returnedOrders:2, returnedLines:3, hasTrackingWhitelistCol:true, hasEmailCol:true },
+      nccList: []
+    }}), 700);
+  }
+});
+
+function onBoot(res) {
+  if (!res || !res.success) {
+    document.getElementById('bootErr').textContent = '❌ ' + (res && res.message || 'Không tải được dữ liệu.');
+    const sp = document.querySelector('#bootScreen .spinner');
+    if (sp) sp.style.display = 'none';
+    return;
+  }
+  APP.user   = { email: res.data.userEmail, name: (res.data.userEmail||'').split('@')[0] };
+  APP.items  = (res.data.items  || []).map(mapItem);
+  APP.wh     = (res.data.whItems|| []).map(mapWH);
+  APP.orders = (res.data.orders || []).map(mapOrder);
+  APP.orderLines = (res.data.orderLines || []).map(mapOrderLine);
+  APP.canViewAllOrders = !!res.data.canViewAllOrders;
+  APP.orderDebug = res.data.orderDebug || res.data.debug || null;
+  hydrateOrdersFromItems();
+
+  const boot = document.getElementById('bootScreen');
+  boot.style.opacity = '0';
+  setTimeout(() => { boot.style.display='none'; document.getElementById('app').style.display='flex'; }, 320);
+
+  const ini = (APP.user.name||'G').substring(0,2).toUpperCase();
+  document.getElementById('sb-av').textContent    = ini;
+  document.getElementById('sb-name').textContent  = APP.user.name;
+  document.getElementById('sb-email').textContent = APP.user.email;
+
+  buildOrderStatusFilter();
+  buildCatNav();
+  buildCatPills();
+  buildComboOpts();
+  resetStartupFilters();
+  renderAll();
+  renderOrders();
+  document.getElementById('cnt-products').textContent  = APP.items.length;
+  document.getElementById('cnt-orders').textContent = APP.orders.length;
+}
+
+function mapItem(r) {
+  return {
+    id:        r.rowIndex || (Math.random()+'').slice(2),
+    maDh:      r.MA_DH          || '',
+    status:    r.TIEN_TRINH     || '',
+    email:     r.EMAIL          || '',
+    requester: r.TEN            || '',
+    team:      r.TEAM           || '',
+    loaiHH:    r.LOAI_HH       || '',
+    tenHang:   r.TEN_HANG       || '',
+    tenDuAn:   r.TEN_DU_AN      || '',
+    moTaNgan:  r.MO_TA_NGAN     || '',
+    soLuong:   Number(r.SO_LUONG|| 0),
+    donGia:    Number(r.DON_GIA || 0),
+    vat:       r.VAT             || '',
+    tongTien:  Number(r.TONG_TIEN || 0),
+    dvt:       r.DVT             || '',
+    ncc:       r.NCC             || '',
+    soPR:      r.SO_PR           || '',
+    maHang:    r.MA_HANG         || '',
+    ngayYc:    r.NGAY_YC         || '',
+    ngayNhan:  r.NGAY_NHAN       || r.NGAY_THUC_NHAN || '',
+    thoiHanTt: r.THOI_HAN_TT     || '',
+    nhapKho:   r.NHAP_KHO        || '',
+    namSX:     r.NAM_SX || r.NGAY_THUC_NHAN || r.NGAY_NHAN || '',
+    imageUrl:  r.IMAGE_URL       || '',
+    tonKho:    null
+  };
+}
+function mapWH(r) {
+  // Headers thực tế sheet HANG_TON:
+  // MHH | KHO | TEAM | TEN_HANG | DVT | SO_LUONG_NHAP | SO_LUONG_XUAT | SO_LUONG_TON | DON_GIA | THUE_SUAT | TONG_TIEN | SO_PR | NCC | BIN | PM
+  const mhh  = String(r.MHH || r.MA_HANG || r.MA_HANG_HOA || '').trim();
+  const ton   = Number(r.SO_LUONG_TON !== undefined ? r.SO_LUONG_TON : (r.SO_LUONG || r.TON_KHO || 0));
+  // Join ảnh từ APP.items nếu match được mã hàng (xử lý sau khi build)
+  return {
+    mhh:        mhh,
+    kho:        String(r.KHO   || '').trim(),
+    team:       String(r.TEAM  || '').trim(),
+    tenHang:    String(r.TEN_HANG || '').trim(),
+    dvt:        String(r.DVT   || '').trim(),
+    nhap:       Number(r.SO_LUONG_NHAP || 0),
+    xuat:       Number(r.SO_LUONG_XUAT || 0),
+    soLuong:    ton,
+    donGia:     Number(r.DON_GIA || 0),
+    thueSuat:   String(r.THUE_SUAT || '').trim(),
+    tongTien:   Number(r.TONG_TIEN || 0),
+    soPR:       String(r.SO_PR || '').trim(),
+    ncc:        String(r.NCC   || '').trim(),
+    bin:        String(r.BIN   || '').trim(),
+    pm:         String(r.PM    || '').trim(),
+    hinhAnh:    String(r.HINH_ANH || '').trim(),
+    // backup: join từ DATA nếu có
+    _dataItem:  null
+  };
+}
+function mapOrder(r) {
+  return {
+    id: String(r.id || r.maDh || r.soPr || '').trim(),
+    maDh: String(r.maDh || '').trim(),
+    soPr: String(r.soPr || '').trim(),
+    email: String(r.email || '').trim(),
+    requester: String(r.requester || '').trim(),
+    team: String(r.team || '').trim(),
+    project: String(r.project || '').trim(),
+    status: String(r.status || '').trim(),
+    ngayYc: String(r.ngayYc || '').trim(),
+    ngayYcSort: Number(r.ngayYcSort || 0),
+    ngayNhan: String(r.ngayNhan || '').trim(),
+    ngayNhanSort: Number(r.ngayNhanSort || 0),
+    itemCount: Number(r.itemCount || 0),
+    totalQty: Number(r.totalQty || 0),
+    totalAmount: Number(r.totalAmount || 0),
+    suppliers: Array.isArray(r.suppliers) ? r.suppliers : [],
+    lineRows: Array.isArray(r.lineRows) ? r.lineRows : []
+  };
+}
+function mapOrderLine(r) {
+  return {
+    rowIndex: Number(r.rowIndex || 0),
+    orderId: String(r.orderId || r.maDh || r.soPr || '').trim(),
+    maDh: String(r.maDh || '').trim(),
+    email: String(r.email || '').trim(),
+    requester: String(r.requester || '').trim(),
+    team: String(r.team || '').trim(),
+    project: String(r.project || '').trim(),
+    loaiHH: String(r.loaiHH || '').trim(),
+    tenHang: String(r.tenHang || '').trim(),
+    moTaNgan: String(r.moTaNgan || '').trim(),
+    maHang: String(r.maHang || '').trim(),
+    dvt: String(r.dvt || '').trim(),
+    soLuong: Number(r.soLuong || 0),
+    donGia: Number(r.donGia || 0),
+    vat: String(r.vat || '').trim(),
+    tongTien: Number(r.tongTien || 0),
+    soPr: String(r.soPr || '').trim(),
+    ncc: String(r.ncc || '').trim(),
+    ngayYc: String(r.ngayYc || '').trim(),
+    ngayYcSort: Number(r.ngayYcSort || 0),
+    ngayNhan: String(r.ngayNhan || '').trim(),
+    ngayNhanSort: Number(r.ngayNhanSort || 0),
+    tienTrinh: String(r.tienTrinh || '').trim(),
+    nhapKho: String(r.nhapKho || '').trim(),
+    thoiHanTt: String(r.thoiHanTt || '').trim(),
+    imageUrl: String(r.imageUrl || '').trim(),
+    ghiChu: String(r.ghiChu || '').trim()
+  };
+}
+
+function hydrateOrdersFromItems() {
+  if ((APP.orders && APP.orders.length) || !APP.items.length) return;
+  const map = {};
+  const lines = APP.items.map((it, idx) => {
+    const orderId = String(it.maDh || it.soPR || ('ITEM-' + (idx + 1))).trim();
+    const total = Number(it.tongTien || 0) || (Number(it.soLuong || 0) * Number(it.donGia || 0));
+    return {
+      rowIndex: it.id,
+      orderId,
+      maDh: it.maDh || '',
+      email: it.email || APP.user?.email || '',
+      requester: it.requester || '',
+      team: it.team || '',
+      project: it.tenDuAn || '',
+      loaiHH: it.loaiHH || '',
+      tenHang: it.tenHang || '',
+      moTaNgan: it.moTaNgan || '',
+      maHang: it.maHang || '',
+      dvt: it.dvt || '',
+      soLuong: Number(it.soLuong || 0),
+      donGia: Number(it.donGia || 0),
+      vat: it.vat || '',
+      tongTien: total,
+      soPr: it.soPR || '',
+      ncc: it.ncc || '',
+      ngayYc: it.ngayYc || '',
+      ngayYcSort: 0,
+      ngayNhan: it.ngayNhan || '',
+      ngayNhanSort: 0,
+      tienTrinh: it.status || '',
+      nhapKho: it.nhapKho || '',
+      thoiHanTt: it.thoiHanTt || '',
+      imageUrl: it.imageUrl || ''
+    };
+  });
+  lines.forEach(l => {
+    if (!map[l.orderId]) {
+      map[l.orderId] = {
+        id: l.orderId,
+        maDh: l.maDh,
+        soPr: l.soPr,
+        email: l.email,
+        requester: l.requester,
+        team: l.team,
+        project: l.project,
+        status: l.tienTrinh,
+        ngayYc: l.ngayYc,
+        ngayYcSort: 0,
+        ngayNhan: l.ngayNhan,
+        ngayNhanSort: 0,
+        itemCount: 0,
+        totalQty: 0,
+        totalAmount: 0,
+        suppliers: [],
+        lineRows: []
+      };
+    }
+    const o = map[l.orderId];
+    o.itemCount += 1;
+    o.totalQty += Number(l.soLuong || 0);
+    o.totalAmount += Number(l.tongTien || 0);
+    o.lineRows.push(l.rowIndex);
+    if (l.ncc && !o.suppliers.includes(l.ncc)) o.suppliers.push(l.ncc);
+    if (!o.status && l.tienTrinh) o.status = l.tienTrinh;
+  });
+  APP.orderLines = lines.map(mapOrderLine);
+  APP.orders = Object.values(map).map(mapOrder);
+  APP.orderDebug = Object.assign({}, APP.orderDebug || {}, {
+    fallbackFromItems: true,
+    returnedOrders: APP.orders.length,
+    returnedLines: APP.orderLines.length
+  });
+}
+function buildSupplierMap() {
+  APP.suppliers = {};
+  // Build WH lookup by MHH (mã hàng hóa)
+  const whMap = {};
+  APP.wh.forEach(w => { if(w.mhh) whMap[w.mhh] = w; });
+
+  APP.items.forEach(it => {
+    // Join tồn kho từ HANG_TON qua mã hàng (MHH / MA_HANG)
+    const whRow = whMap[it.maHang] || whMap[it.id] || null;
+    if (whRow) {
+      it.tonKho   = whRow.soLuong;
+      it.kho      = whRow.kho;
+      it.team     = whRow.team;
+      it._whRow   = whRow;
+    }
+    if (!it.ncc) return;
+    if (!APP.suppliers[it.ncc]) APP.suppliers[it.ncc] = { name:it.ncc, items:[], cats:new Set() };
+    APP.suppliers[it.ncc].items.push(it);
+    if (it.loaiHH) APP.suppliers[it.ncc].cats.add(it.loaiHH);
+  });
+
+  // Gắn _dataItem vào WH rows để dùng khi cần
+  APP.wh.forEach(w => {
+    const it = APP.items.find(i => i.maHang === w.mhh);
+    if (it) { w._dataItem = it; w.loaiHH = it.loaiHH || ''; }
+  });
+}
+
+/* ═══════════════════════════════════════════
+   RENDER ALL
+═══════════════════════════════════════════ */
+function renderAll() { buildStats(); applyFilters(); }
+
+function buildStats() {
+  const its = APP.items;
+  const cats = new Set(its.map(i=>i.loaiHH).filter(Boolean)).size;
+  const qty  = its.reduce((a,i) => a + (i.soLuong||0), 0);
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat"><div class="stat-lbl">Mặt hàng</div><div class="stat-val">${its.length}</div><div class="stat-sub">dòng hàng hóa</div></div>
+    <div class="stat"><div class="stat-lbl">Nhóm hàng</div><div class="stat-val">${cats}</div><div class="stat-sub">loại phân loại</div></div>
+    <div class="stat"><div class="stat-lbl">Tổng SL mua</div><div class="stat-val">${qty.toLocaleString('vi-VN')}</div><div class="stat-sub">đơn vị</div></div>
+  `;
+}
+
+/* ═══════════════════════════════════════════
+   CATEGORY
+═══════════════════════════════════════════ */
+function buildCatNav() {
+  const cats = [...new Set(APP.items.map(i=>i.loaiHH).filter(Boolean))].sort();
+  document.getElementById('cat-nav').innerHTML = cats.map(c =>
+    `<button class="sb-btn" id="cn-${H(c)}" onclick="filterByCat('${H(c)}')">`+
+    `<span class="sb-ico">${ICONS[c]||'📦'}</span>`+
+    `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(c)}</span>`+
+    `</button>`
+  ).join('');
+}
+function buildCatPills() {
+  const cats = [...new Set(APP.items.map(i=>i.loaiHH).filter(Boolean))].sort();
+  document.getElementById('cat-pills').innerHTML =
+    `<button class="cat-pill active" id="pill-all" onclick="filterByCat(null)">Tất cả</button>` +
+    cats.map(c => `<button class="cat-pill" id="pill-${H(c)}" onclick="filterByCat('${H(c)}')">${ICONS[c]||'📦'} ${h(c)}</button>`).join('');
+}
+function filterByCat(cat) {
+  APP.cat = cat; APP.page = 1;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  const ap = cat ? document.getElementById('pill-'+cat) : document.getElementById('pill-all');
+  if (ap) ap.classList.add('active');
+  document.querySelectorAll('#cat-nav .sb-btn, #cat-all').forEach(b => b.classList.remove('active'));
+  const sb = cat ? document.getElementById('cn-'+cat) : document.getElementById('cat-all');
+  if (sb) sb.classList.add('active');
+  applyFilters();
+}
+
+/* ═══════════════════════════════════════════
+   COMBO DROPDOWNS
+═══════════════════════════════════════════ */
+function buildComboOpts() {
+  APP.comboOpts.loai = ['',...new Set(APP.items.map(i=>i.loaiHH).filter(Boolean))].sort();
+  renderComboDrop('loai','');
+}
+function renderComboDrop(t, q) {
+  const opts = APP.comboOpts[t] || [];
+  const filt = q ? opts.filter(o => o.toLowerCase().includes(q.toLowerCase())) : opts;
+  document.getElementById('cd-'+t).innerHTML = filt.map(o =>
+    `<div class="c-opt${o===''?' all':''}" onmousedown="selectCombo('${t}','${H(o)}')">${o===''?'— Tất cả —':h(o)}</div>`
+  ).join('') || `<div class="c-opt" style="color:var(--text3);cursor:default">Không có</div>`;
+}
+function comboFilter(t) { renderComboDrop(t, document.getElementById('c-'+t).value); comboOpen(t); applyFilters(); }
+function comboOpen(t) { document.getElementById('cd-'+t).classList.add('open'); }
+function comboBlur(t) { setTimeout(() => document.getElementById('cd-'+t).classList.remove('open'), 200); }
+function selectCombo(t, v) {
+  document.getElementById('c-'+t).value = v;
+  document.getElementById('cd-'+t).classList.remove('open');
+  applyFilters();
+}
+
+/* ═══════════════════════════════════════════
+   FILTERS
+═══════════════════════════════════════════ */
+let _st;
+function debouncedSearch() {
+  clearTimeout(_st); _st = setTimeout(applyFilters, 180);
+  document.getElementById('search-clear').style.display =
+    document.getElementById('f-search').value ? 'block' : 'none';
+}
+function clearSearch() {
+  document.getElementById('f-search').value = '';
+  document.getElementById('search-clear').style.display = 'none';
+  applyFilters();
+}
+function clearAllFilters() {
+  clearSearch();
+  ['c-loai'].forEach(id => document.getElementById(id).value = '');
+  APP.cat = null;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  const ap = document.getElementById('pill-all'); if(ap) ap.classList.add('active');
+  document.querySelectorAll('#cat-nav .sb-btn, #cat-all').forEach(b => b.classList.remove('active'));
+  const sb = document.getElementById('cat-all'); if(sb) sb.classList.add('active');
+  applyFilters();
+}
+function resetStartupFilters() {
+  APP.cat = null;
+  APP.page = 1;
+  const search = document.getElementById('f-search');
+  const clear = document.getElementById('search-clear');
+  const loai = document.getElementById('c-loai');
+  const orderSearch = document.getElementById('f-orders');
+  const orderStatus = document.getElementById('f-order-status');
+  if (search) search.value = '';
+  if (clear) clear.style.display = 'none';
+  if (loai) loai.value = '';
+  if (orderSearch) orderSearch.value = '';
+  if (orderStatus) orderStatus.value = '';
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  const ap = document.getElementById('pill-all'); if(ap) ap.classList.add('active');
+  document.querySelectorAll('#cat-nav .sb-btn, #cat-all').forEach(b => b.classList.remove('active'));
+  const sb = document.getElementById('cat-all'); if(sb) sb.classList.add('active');
+}
+function applyFilters() {
+  const q    = (document.getElementById('f-search').value||'').toLowerCase().trim();
+  const loai = (document.getElementById('c-loai').value||'').trim();
+  APP.filtered = APP.items.filter(it => {
+    if (APP.cat && it.loaiHH !== APP.cat) return false;
+    if (loai && it.loaiHH !== loai) return false;
+    if (q && ![it.tenHang,it.moTaNgan,it.ncc,it.soPR,it.tenDuAn,it.maHang,it.namSX,it.loaiHH,String(it.donGia)].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  APP.page = 1;
+  document.getElementById('result-count').textContent = `${APP.filtered.length} / ${APP.items.length} sản phẩm`;
+  renderProducts();
+}
+
+/* ═══════════════════════════════════════════
+   RENDER PRODUCTS
+═══════════════════════════════════════════ */
+function setView(v) {
+  APP.view = v;
+  document.getElementById('btn-grid').classList.toggle('active', v==='grid');
+  document.getElementById('btn-list').classList.toggle('active', v==='list');
+  renderProducts();
+}
+function renderProducts() {
+  const c = document.getElementById('products-container');
+  const start = (APP.page-1)*APP.pageSize;
+  const paged = APP.filtered.slice(start, start+APP.pageSize);
+  if (!paged.length) {
+    c.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">Không tìm thấy sản phẩm</div><div class="empty-sub">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</div></div>`;
+    document.getElementById('paginator').innerHTML = '';
+    return;
+  }
+  c.innerHTML = APP.view === 'grid'
+    ? `<div class="product-grid">${paged.map(cardHTML).join('')}</div>`
+    : `<div class="plist">${paged.map(listHTML).join('')}</div>`;
+  renderPaginator();
+}
+
+function sbadge(tk, dvt) {
+  if (tk === null || tk === undefined) return '';
+  const u = dvt ? ' '+dvt : '';
+  if (tk === 0)   return `<span class="sbadge s-out">Hết kho</span>`;
+  if (tk <= 10)   return `<span class="sbadge s-low">Còn ${tk}${u}</span>`;
+  return `<span class="sbadge s-ok">Tồn ${tk}${u}</span>`;
+}
+
+function cardHTML(it) {
+  const ico = ICONS[it.loaiHH]||'📦';
+  const img = it.imageUrl
+    ? `<img src="${h(it.imageUrl)}" alt="${H(it.tenHang)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=pcard-img-ph>${ico}</div>'">`
+    : `<div class="pcard-img-ph">${ico}</div>`;
+  return `<div class="pcard" onclick="openModal('${H(it.id)}')">
+    <div class="pcard-img">${img}<div class="pcard-badge">${sbadge(it.tonKho,it.dvt)}</div></div>
+    <div class="pcard-body">
+      <span class="pcard-loai">${h(it.loaiHH||'—')}</span>
+      <div class="pcard-name">${h(it.tenHang||'—')}</div>
+      ${it.tenDuAn?`<div class="pcard-project">📁 ${h(it.tenDuAn)}</div>`:''}
+      <div class="pcard-desc">${h(it.moTaNgan||'')}</div>
+      <div class="pcard-foot">
+        <div style="display:flex;align-items:center;gap:7px">
+          <span class="pcard-price">${fV(it.donGia)}</span>
+          ${it.dvt?`<span class="pcard-dvt">/${h(it.dvt)}</span>`:''}
+        </div>
+        ${it.soLuong?`<div style="font-size:11.5px;color:var(--text3)">SL: <b style="color:var(--text)">${it.soLuong.toLocaleString('vi-VN')}</b> ${h(it.dvt||'')}</div>`:''}
+        <div class="pcard-ncc">🏢 ${h(it.ncc||'—')}</div>
+        ${it.soPR?`<div class="pcard-pr">${h(it.soPR)}</div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function listHTML(it) {
+  const ico = ICONS[it.loaiHH]||'📦';
+  const th  = it.imageUrl
+    ? `<div class="plist-thumb"><img src="${h(it.imageUrl)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${ico}'"></div>`
+    : `<div class="plist-thumb">${ico}</div>`;
+  const tkTag = it.tonKho===0 ? `<span class="tag t-red">Hết kho</span>`
+    : it.tonKho>0&&it.tonKho<=10 ? `<span class="tag t-orange">Tồn: ${it.tonKho}</span>`
+    : it.tonKho>10 ? `<span class="tag t-green">Tồn: ${it.tonKho}</span>` : '';
+  return `<div class="plist-item" onclick="openModal('${H(it.id)}')">
+    ${th}
+    <div class="plist-body">
+      <div class="plist-name">${h(it.tenHang||'—')}</div>
+      <div class="plist-meta">
+        <span class="tag t-blue">${h(it.loaiHH||'—')}</span>
+        ${it.dvt?`<span class="tag t-teal">${h(it.dvt)}</span>`:''}
+        ${tkTag}
+      </div>
+      <div class="plist-desc">${h([it.tenDuAn,it.moTaNgan].filter(Boolean).join(' · '))}</div>
+    </div>
+    <div class="plist-r">
+      <div class="plist-price">${fV(it.donGia)}</div>
+      <div class="plist-ncc">🏢 ${h(it.ncc||'—')}</div>
+      ${it.soPR?`<div class="plist-pr">${h(it.soPR)}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function renderPaginator() {
+  const pages = Math.ceil(APP.filtered.length/APP.pageSize);
+  if (pages <= 1) { document.getElementById('paginator').innerHTML=''; return; }
+  let html = `<button class="pg-btn" onclick="goPage(${APP.page-1})" ${APP.page<=1?'disabled':''}>← Trước</button>`;
+  for (let i=1; i<=pages; i++) {
+    if (i===1||i===pages||Math.abs(i-APP.page)<=1) html += `<button class="pg-btn ${i===APP.page?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    else if (Math.abs(i-APP.page)===2) html += `<span style="color:var(--text3);padding:0 4px">…</span>`;
+  }
+  html += `<button class="pg-btn" onclick="goPage(${APP.page+1})" ${APP.page>=pages?'disabled':''}>Sau →</button>`;
+  document.getElementById('paginator').innerHTML = html;
+}
+function goPage(p) {
+  const pages = Math.ceil(APP.filtered.length/APP.pageSize);
+  APP.page = Math.max(1, Math.min(pages, p));
+  renderProducts();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* ═══════════════════════════════════════════
+   PRODUCT MODAL
+═══════════════════════════════════════════ */
+function openModal(id) {
+  const it = APP.items.find(i => String(i.id)===String(id));
+  if (!it) return;
+  const ico = ICONS[it.loaiHH]||'📦';
+  const imgSec = it.imageUrl
+    ? `<div class="modal-img" onclick="openLB('${H(it.imageUrl)}')"><img src="${h(it.imageUrl)}" alt="${H(it.tenHang)}" onerror="this.parentNode.innerHTML='<div class=modal-img-ph>${ico}</div>'"><span class="zoom-hint">&#128269; Click phóng to</span></div>`
+    : `<div class="modal-img-ph">${ico}</div>`;
+  const nsx = it.namSX ? fDate(it.namSX) : '—';
+  let tkHTML = '';
+  if (it.tonKho !== null && it.tonKho !== undefined) {
+    const cls = it.tonKho===0?'c-red':it.tonKho<=10?'c-orange':'c-green';
+    const lbl = it.tonKho===0?'Hết kho':`${it.tonKho.toLocaleString('vi-VN')} ${it.dvt||''}`;
+    tkHTML = `<div class="mf"><div class="mf-lbl">Tồn kho</div><div class="mf-val ${cls}">${lbl}</div></div>`;
+  }
+  const nccAv = (it.ncc||'?').split(/\s+/).slice(-1)[0].charAt(0).toUpperCase();
+  document.getElementById('modal-content').innerHTML = `
+    ${imgSec}
+    <div class="modal-body">
+      <span class="modal-loai">${h(it.loaiHH||'—')}</span>
+      <div class="modal-name">${h(it.tenHang||'—')}</div>
+      ${it.tenDuAn?`<div class="modal-project">📁 Dự án: <b>${h(it.tenDuAn)}</b></div>`:''}
+      ${it.moTaNgan?`<div class="modal-desc">${h(it.moTaNgan)}</div>`:''}
+      <div class="modal-grid">
+        <div class="mf"><div class="mf-lbl">Đơn giá</div><div class="mf-val mono">${fV(it.donGia)}</div></div>
+        <div class="mf"><div class="mf-lbl">Số lượng mua</div><div class="mf-val">${it.soLuong?it.soLuong.toLocaleString('vi-VN')+' '+it.dvt:'—'}</div></div>
+        <div class="mf"><div class="mf-lbl">Năm SX / Ngày nhận</div><div class="mf-val">${h(nsx)}</div></div>
+        ${tkHTML}
+        ${it.maHang?`<div class="mf"><div class="mf-lbl">Mã hàng</div><div class="mf-val mono">${h(it.maHang)}</div></div>`:''}
+        ${it.soPR?`<div class="mf"><div class="mf-lbl">Số PR/PO</div><div class="mf-val mono">${h(it.soPR)}</div></div>`:''}
+      </div>
+      <div class="ncc-card">
+        <div class="ncc-av">${nccAv}</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--text)">🏢 ${h(it.ncc||'—')}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">${(APP.suppliers[it.ncc]?.items?.length||0)} sản phẩm trong danh mục</div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); document.body.style.overflow = ''; }
+function closeModalOutside(e) { if (e.target===document.getElementById('modal')) closeModal(); }
+document.addEventListener('keydown', e => { if(e.key==='Escape') { closeModal(); closeLB(); } });
+
+/* ═══════════════════════════════════════════
+   LIGHTBOX
+═══════════════════════════════════════════ */
+function openLB(url) { document.getElementById('lb-img').src=url; document.getElementById('lightbox').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeLB() { document.getElementById('lightbox').classList.remove('open'); document.body.style.overflow=''; }
+
+/* ═══════════════════════════════════════════
+   WAREHOUSE
+═══════════════════════════════════════════ */
+function reloadWH() {
+  document.getElementById('wh-body').innerHTML = '<tr><td colspan="14" style="text-align:center;padding:30px;color:var(--text3)">Đang tải...</td></tr>';
+  if (typeof google !== 'undefined' && google.script) {
+    google.script.run
+      .withSuccessHandler(r => {
+        if(r&&r.success) { APP.wh=(r.data||[]).map(mapWH); buildSupplierMap(); }
+        renderWH(); showToast('Đã tải lại tồn kho','success');
+      })
+      .withFailureHandler(() => showToast('Lỗi tải tồn kho','error'))
+      .catalogGetWarehouse();
+  } else { setTimeout(() => { APP.wh=MOCK_WH(); buildSupplierMap(); renderWH(); }, 400); }
+}
+function sortWH(col) {
+  APP.whSort.dir = APP.whSort.col===col ? (APP.whSort.dir==='asc'?'desc':'asc') : 'asc';
+  APP.whSort.col = col;
+  renderWH();
+}
+function renderWH() {
+  const q = (document.getElementById('f-wh')?.value||'').toLowerCase();
+  let rows = APP.wh.filter(r => !q ||
+    [r.mhh,r.tenHang,r.kho,r.team,r.ncc,r.soPR,r.pm,r.dvt,r.loaiHH||''].join(' ').toLowerCase().includes(q)
+  );
+  const {col,dir} = APP.whSort;
+  rows.sort((a,b) => {
+    const av=a[col]||0, bv=b[col]||0;
+    if (typeof av==='number') return dir==='asc' ? av-bv : bv-av;
+    return dir==='asc' ? String(av).localeCompare(String(bv),'vi') : String(bv).localeCompare(String(av),'vi');
+  });
+  ['mhh','tenHang','team','nhap','xuat','soLuong','donGia','tongTien'].forEach(c => {
+    const el = document.getElementById('sw-'+c);
+    if (el) el.textContent = APP.whSort.col===c ? (APP.whSort.dir==='asc'?' ↑':' ↓') : '';
+  });
+  if (!rows.length) {
+    document.getElementById('wh-body').innerHTML = '<tr><td colspan="14" style="text-align:center;padding:40px;color:var(--text3)">Không có dữ liệu tồn kho</td></tr>';
+    return;
+  }
+  document.getElementById('wh-body').innerHTML = rows.map(r => {
+    const ton = r.soLuong;
+    const tonStyle = ton < 0 ? 'color:var(--red);font-weight:700' : ton===0 ? 'color:var(--red)' : ton<=10 ? 'color:var(--orange);font-weight:700' : 'color:var(--green)';
+    const tonBadge = ton<0 ? `<span class="tag t-red">Âm</span>` : ton===0 ? `<span class="tag t-red">Hết</span>` : ton<=10 ? `<span class="tag t-orange">Thấp</span>` : `<span class="tag t-green">OK</span>`;
+    const loai  = r.loaiHH || (r._dataItem && r._dataItem.loaiHH) || '';
+    const imgUrl= r.hinhAnh || (r._dataItem && r._dataItem.imageUrl) || '';
+    const imgEl = imgUrl ? `<img src="${imgUrl}" style="width:28px;height:28px;object-fit:cover;border-radius:4px;flex-shrink:0" onerror="this.style.display='none'">` : '';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:7px">${imgEl}<span style="font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--blue)">${r.mhh||'—'}</span></div></td>
+      <td><div style="font-weight:600;color:var(--text);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.tenHang||'—'}</div>${loai?`<span class="tag t-blue" style="font-size:10px;margin-top:2px;display:inline-block">${loai}</span>`:''}</td>
+      <td style="font-size:12px;font-weight:600;color:var(--text2)">${r.team||'—'}</td>
+      <td style="font-size:12px;color:var(--text3)">${r.kho||'—'}</td>
+      <td style="font-size:12px">${r.dvt||'—'}</td>
+      <td style="font-family:var(--mono);font-size:12px;text-align:right;color:var(--text2)">${r.nhap?r.nhap.toLocaleString('vi-VN'):'—'}</td>
+      <td style="font-family:var(--mono);font-size:12px;text-align:right;color:var(--text2)">${r.xuat?r.xuat.toLocaleString('vi-VN'):'—'}</td>
+      <td style="text-align:right;white-space:nowrap">${tonBadge} <span style="font-family:var(--mono);font-size:12.5px;${tonStyle}">${ton.toLocaleString('vi-VN')}</span></td>
+      <td style="font-family:var(--mono);font-size:12px;color:var(--teal);text-align:right">${r.donGia?r.donGia.toLocaleString('vi-VN')+' ₫':'—'}</td>
+      <td style="font-size:12px;color:var(--text3);text-align:center">${r.thueSuat||'—'}</td>
+      <td style="font-family:var(--mono);font-size:12px;text-align:right;color:var(--text2)">${r.tongTien?r.tongTien.toLocaleString('vi-VN')+' ₫':'—'}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">${r.soPR||'—'}</td>
+      <td style="font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)" title="${r.ncc||''}">${r.ncc||'—'}</td>
+      <td style="font-size:12px;color:var(--text3)">${r.pm||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   ORDERS
+══════════════════════════════════════ */
+function buildOrderStatusFilter() {
+  const sel = document.getElementById('f-order-status');
+  if (!sel) return;
+  const cur = sel.value || '';
+  const statuses = [...new Set(APP.orders.map(o => o.status).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="">Tất cả trạng thái</option>` + statuses.map(s => `<option value="${H(s)}">${h(s)}</option>`).join('');
+  sel.value = statuses.includes(cur) ? cur : '';
+}
+
+function setOrderView(v) {
+  APP.orderView = v;
+  renderOrders();
+}
+
+function normOrderText_(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+}
+
+let _orderSearchTimer;
+function scheduleOrderSearch() {
+  clearTimeout(_orderSearchTimer);
+  _orderSearchTimer = setTimeout(renderOrders, 90);
+}
+function runOrderSearch() {
+  clearTimeout(_orderSearchTimer);
+  renderOrders();
+}
+function orderSearchKey(e) {
+  if (e && e.key === 'Enter') {
+    e.preventDefault();
+    runOrderSearch();
+  }
+}
+function clearOrderSearch() {
+  const q = document.getElementById('f-orders');
+  const st = document.getElementById('f-order-status');
+  if (q) q.value = '';
+  if (st) st.value = '';
+  renderOrders();
+}
+
+function orderStatusHTML(s) {
+  const raw = String(s || 'Chưa cập nhật').trim();
+  const k = normOrderText_(raw);
+  let cls = 'os-new';
+  if (k.includes('nhan') || k.includes('hoan') || k.includes('done')) cls = 'os-done';
+  else if (k.includes('thanh toan') || k.includes('paid')) cls = 'os-pay';
+  else if (k.includes('huy') || k.includes('tre') || k.includes('loi')) cls = 'os-risk';
+  else if (k.includes('xu ly') || k.includes('dat hang') || k.includes('bao gia') || k.includes('mau')) cls = 'os-work';
+  return `<span class="order-status ${cls}">${h(raw)}</span>`;
+}
+
+function supplierLinesHTML_(value) {
+  const arr = Array.isArray(value) ? value : String(value || '').split(/[;\n]+/);
+  const list = arr.map(v => String(v || '').trim()).filter(Boolean);
+  if (!list.length) return '—';
+  return `<div class="supplier-lines">${list.map(v => `<div class="supplier-line">${h(v)}</div>`).join('')}</div>`;
+}
+
+function renderOrderStats(rows, lines) {
+  const wrap = document.getElementById('order-stats-row');
+  if (!wrap) return;
+  const amount = rows.reduce((a,o) => a + Number(o.totalAmount || 0), 0);
+  const done = rows.filter(o => /nhan|hoan|done/i.test(normOrderText_(o.status))).length;
+  const working = rows.filter(o => o.status && !/nhan|hoan|done|thanh toan|paid/i.test(normOrderText_(o.status))).length;
+  wrap.innerHTML = `
+    <div class="stat"><div class="stat-lbl">Đơn hàng</div><div class="stat-val">${rows.length}</div><div class="stat-sub">${APP.canViewAllOrders ? 'Chế độ whitelist' : 'Theo email của bạn'}</div></div>
+    <div class="stat"><div class="stat-lbl">Dòng hàng</div><div class="stat-val">${lines.length}</div><div class="stat-sub">hàng hóa trong đơn</div></div>
+    <div class="stat"><div class="stat-lbl">Đang xử lý</div><div class="stat-val">${working}</div><div class="stat-sub">cần theo dõi</div></div>
+    <div class="stat"><div class="stat-lbl">Đã nhận</div><div class="stat-val">${done}</div><div class="stat-sub">hoàn tất giao/nhận</div></div>
+    <div class="stat"><div class="stat-lbl">Giá trị</div><div class="stat-val" style="font-size:19px">${fV(amount)}</div><div class="stat-sub">tạm tính</div></div>`;
+}
+
+function renderOrderAccessNote() {
+  const el = document.getElementById('order-access-note');
+  if (!el) return;
+  const d = APP.orderDebug || {};
+  const parts = [
+    `Email: ${h(d.activeEmail || APP.user?.email || '—')}`,
+    `DATA rows: ${Number(d.totalDataRows || 0).toLocaleString('vi-VN')}`,
+    `email match: ${Number(d.emailMatches || 0).toLocaleString('vi-VN')}`,
+    `whitelist match: ${Number(d.whitelistMatches || 0).toLocaleString('vi-VN')}`,
+    `allowed: ${Number(d.allowedRows || 0).toLocaleString('vi-VN')}`,
+    `orders: ${Number(d.returnedOrders || APP.orders.length || 0).toLocaleString('vi-VN')}`
+  ];
+  const flags = [
+    d.hasEmailCol === false ? 'không thấy cột EMAIL' : '',
+    d.hasTrackingWhitelistCol === false ? 'không thấy cột TRACKING_WHITELIST' : '',
+    APP.canViewAllOrders ? 'view-all whitelist' : '',
+    d.fallbackFromItems ? 'dựng đơn từ tab Hàng hóa' : ''
+  ].filter(Boolean);
+  el.innerHTML = parts.join(' · ') + (flags.length ? ` · <b style="color:var(--orange)">${h(flags.join(' · '))}</b>` : '');
+}
+
+function renderOrders() {
+  const q = normOrderText_(document.getElementById('f-orders')?.value || '');
+  const st = (document.getElementById('f-order-status')?.value || '').trim();
+  let lines = APP.orderLines.filter(l => (!st || l.tienTrinh === st) && (!q || normOrderText_([l.orderId,l.maDh,l.soPr,l.project,l.tienTrinh,l.tenHang,l.maHang,l.ncc,l.email,l.team,l.thoiHanTt,l.nhapKho].join(' ')).includes(q)));
+  const lineOrderIds = new Set(lines.map(l => String(l.orderId || l.maDh || l.soPr || '')));
+  let rows = APP.orders.filter(o => {
+    if (st && o.status !== st) return false;
+    if (!q) return true;
+    const direct = normOrderText_([o.id,o.maDh,o.soPr,o.project,o.status,o.email,o.requester,o.team,(o.suppliers||[]).join(' ')].join(' ')).includes(q);
+    return direct || lineOrderIds.has(String(o.id || o.maDh || o.soPr || ''));
+  });
+  rows.sort((a,b) => (b.ngayYcSort || 0) - (a.ngayYcSort || 0) || String(b.id).localeCompare(String(a.id),'vi'));
+  lines.sort((a,b) => (b.ngayYcSort || 0) - (a.ngayYcSort || 0) || String(b.orderId).localeCompare(String(a.orderId),'vi'));
+  renderOrderAccessNote();
+  renderOrderStats(rows, lines);
+  document.getElementById('order-result-count').textContent = `${rows.length} / ${APP.orders.length} đơn`;
+  renderOrderRows(rows);
+}
+
+function renderOrderRows(rows) {
+  document.getElementById('orders-head').innerHTML = `<tr>
+    <th>Mã đơn</th>
+    <th>Team</th>
+    <th>Người đặt</th>
+    <th>Dự án</th>
+    <th>Tiến trình</th>
+    <th>Ngày YC</th>
+    <th>Ngày nhận</th>
+    <th style="text-align:right">Dòng</th>
+    <th style="text-align:right">SL</th>
+    <th>NCC</th>
+    <th style="text-align:right">Giá trị</th>
+  </tr>`;
+  const body = document.getElementById('orders-body');
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="11"><div class="empty"><div class="empty-icon">&#128221;</div><div class="empty-title">Không có đơn hàng</div><div class="empty-sub">Thử đổi bộ lọc hoặc kiểm tra email đặt hàng.</div></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(o => `
+    <tr class="order-row-click" onclick="openOrderDetailByKey('${encodeURIComponent(String(o.id || o.maDh || o.soPr || ''))}')">
+      <td><div class="order-code">${h(o.maDh || o.id || '—')}</div>${o.soPr ? `<div class="order-sub">${h(o.soPr)}</div>` : ''}</td>
+      <td><span class="tag t-blue">${h(o.team || '—')}</span></td>
+      <td><div class="order-title">${h(o.requester || '—')}</div><div class="order-sub">${h(o.email || '')}</div></td>
+      <td><div class="order-title" title="${h(o.project || '')}">${h(o.project || '—')}</div></td>
+      <td>${orderStatusHTML(o.status)}</td>
+      <td>${h(o.ngayYc || '—')}</td>
+      <td>${h(o.ngayNhan || '—')}</td>
+      <td style="font-family:var(--mono);text-align:right">${Number(o.itemCount||0).toLocaleString('vi-VN')}</td>
+      <td style="font-family:var(--mono);text-align:right">${Number(o.totalQty||0).toLocaleString('vi-VN')}</td>
+      <td style="max-width:230px" title="${h((o.suppliers||[]).join(', '))}">${supplierLinesHTML_(o.suppliers || [])}</td>
+      <td style="font-family:var(--mono);color:var(--teal);font-weight:700;text-align:right">${fV(o.totalAmount)}</td>
+    </tr>`).join('');
+}
+
+function renderOrderLineRows(lines) {
+  document.getElementById('orders-head').innerHTML = `<tr><th>Hàng hóa</th><th>Đơn hàng</th><th>Trạng thái</th><th>SL</th><th>Đơn giá</th><th>Ngày nhận</th><th>NCC</th><th>Thanh toán</th></tr>`;
+  const body = document.getElementById('orders-body');
+  if (!lines.length) {
+    body.innerHTML = `<tr><td colspan="8"><div class="empty"><div class="empty-icon">&#128230;</div><div class="empty-title">Không có hàng hóa</div><div class="empty-sub">Thử đổi bộ lọc hoặc kiểm tra email đặt hàng.</div></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = lines.map(l => {
+    const ico = ICONS[l.loaiHH] || '&#128230;';
+    const thumb = l.imageUrl ? `<div class="line-thumb"><img src="${h(l.imageUrl)}" alt="" onerror="this.parentNode.textContent='${ico}'"></div>` : `<div class="line-thumb">${ico}</div>`;
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:9px">${thumb}<div style="min-width:0"><div class="order-title">${h(l.tenHang || '—')}</div><div class="order-sub">${h([l.loaiHH,l.maHang,l.project].filter(Boolean).join(' · '))}</div></div></div></td>
+      <td><span class="order-code">${h(l.maDh || l.orderId || '—')}</span><br><span style="font-size:11px;color:var(--text3)">${h(l.soPr || '')}</span></td>
+      <td>${orderStatusHTML(l.tienTrinh)}</td>
+      <td style="font-family:var(--mono);text-align:right">${Number(l.soLuong||0).toLocaleString('vi-VN')} ${h(l.dvt||'')}</td>
+      <td style="font-family:var(--mono);color:var(--teal);text-align:right">${fV(l.donGia)}</td>
+      <td>${h(l.ngayNhan || '—')}</td>
+      <td style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${h(l.ncc)}">${h(l.ncc || '—')}</td>
+      <td>${h(l.thoiHanTt || '—')}</td>
+    </tr>`;
+  }).join('');
+}
+
+function openOrderDetail(id) {
+  const order = APP.orders.find(o => String(o.id) === String(id));
+  if (!order) return;
+  const lines = APP.orderLines.filter(l => String(l.orderId) === String(order.id));
+  document.getElementById('modal-content').innerHTML = `<div class="modal-body">
+    <span class="modal-loai">Tracking</span><div class="modal-name">${h(order.maDh || order.id || 'Đơn hàng')}</div>
+    <div class="modal-project">${h([order.project, order.team, order.email].filter(Boolean).join(' · '))}</div>
+    <div class="modal-grid">
+      <div class="mf"><div class="mf-lbl">Trạng thái</div><div class="mf-val">${orderStatusHTML(order.status)}</div></div>
+      <div class="mf"><div class="mf-lbl">Ngày tạo</div><div class="mf-val">${h(order.ngayYc || '—')}</div></div>
+      <div class="mf"><div class="mf-lbl">Ngày nhận</div><div class="mf-val">${h(order.ngayNhan || '—')}</div></div>
+      <div class="mf"><div class="mf-lbl">Tổng giá trị</div><div class="mf-val mono">${fV(order.totalAmount)}</div></div>
+      <div class="mf"><div class="mf-lbl">Số dòng hàng</div><div class="mf-val">${Number(order.itemCount||0).toLocaleString('vi-VN')}</div></div>
+      <div class="mf"><div class="mf-lbl">NCC</div><div class="mf-val">${h((order.suppliers||[]).join(', ') || '—')}</div></div>
+    </div>
+    <div style="font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:8px">Hàng hóa trong đơn</div>
+    <div class="detail-lines">${lines.map(l => `<div class="detail-line"><div class="line-thumb">${ICONS[l.loaiHH] || '&#128230;'}</div><div style="flex:1;min-width:0"><div style="font-weight:800;color:var(--text)">${h(l.tenHang || '—')}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${h([l.loaiHH,l.maHang,l.ncc].filter(Boolean).join(' · '))}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:7px"><span class="tag t-blue">SL ${Number(l.soLuong||0).toLocaleString('vi-VN')} ${h(l.dvt||'')}</span><span class="tag t-teal">${fV(l.donGia)}</span><span class="tag t-green">Nhận ${h(l.ngayNhan || '—')}</span>${l.thoiHanTt ? `<span class="tag t-orange">TT ${h(l.thoiHanTt)}</span>` : ''}</div></div></div>`).join('') || `<div class="empty"><div class="empty-title">Không có dòng hàng</div></div>`}</div>
+  </div>`;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function openOrderDetailByKey(key) {
+  openOrderDetail(decodeURIComponent(String(key || '')));
+}
+
+function openOrderDetail(id) {
+  const order = APP.orders.find(o => String(o.id) === String(id));
+  if (!order) return;
+  const lines = APP.orderLines.filter(l => String(l.orderId) === String(order.id));
+  const lineRows = lines.map((l, idx) => `
+    <tr>
+      <td style="font-family:var(--mono);color:var(--text3);text-align:right">${idx + 1}</td>
+      <td>
+        <div style="display:flex;align-items:flex-start;gap:9px">
+          ${l.imageUrl ? `<div class="line-thumb"><img src="${h(l.imageUrl)}" alt="" onerror="this.parentNode.textContent='${ICONS[l.loaiHH] || '&#128230;'}'"></div>` : `<div class="line-thumb">${ICONS[l.loaiHH] || '&#128230;'}</div>`}
+          <div style="min-width:0">
+            <div class="detail-item-name">${h(l.tenHang || '—')}</div>
+            <div class="detail-item-sub">${h([l.loaiHH, l.moTaNgan].filter(Boolean).join(' · '))}</div>
+          </div>
+        </div>
+      </td>
+      <td style="font-family:var(--mono)">${h(l.maHang || '—')}</td>
+      <td style="font-family:var(--mono);text-align:right">${Number(l.soLuong || 0).toLocaleString('vi-VN')}</td>
+      <td>${h(l.dvt || '—')}</td>
+      <td style="font-family:var(--mono);text-align:right">${fV(l.donGia)}</td>
+      <td style="text-align:center">${h(l.vat || '—')}</td>
+      <td style="font-family:var(--mono);font-weight:800;color:var(--teal);text-align:right">${fV(l.tongTien)}</td>
+      <td>${orderStatusHTML(l.tienTrinh || order.status)}</td>
+      <td style="max-width:210px" title="${h(l.ncc)}">${supplierLinesHTML_(l.ncc)}</td>
+      <td>${h(l.ngayNhan || '—')}</td>
+      <td>${h(l.thoiHanTt || '—')}</td>
+      <td>${h(l.nhapKho || '—')}</td>
+      <td class="gc-cell">${l.ghiChu ? `<span class="gc-preview" data-full="${h(l.ghiChu)}">${h(l.ghiChu.length > 30 ? l.ghiChu.slice(0,30) + '…' : l.ghiChu)}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+    </tr>`).join('');
+  document.getElementById('modal-content').innerHTML = `<div class="modal-body">
+    <span class="modal-loai">Tracking</span>
+    <div class="modal-name">${h(order.maDh || order.id || 'Đơn hàng')}</div>
+    <div class="modal-project">${h([order.project, order.team, order.email].filter(Boolean).join(' · '))}</div>
+    <div class="modal-grid">
+      <div class="mf"><div class="mf-lbl">Trạng thái</div><div class="mf-val">${orderStatusHTML(order.status)}</div></div>
+      <div class="mf"><div class="mf-lbl">Ngày yêu cầu</div><div class="mf-val">${h(order.ngayYc || '—')}</div></div>
+      <div class="mf"><div class="mf-lbl">Ngày nhận</div><div class="mf-val">${h(order.ngayNhan || '—')}</div></div>
+      <div class="mf"><div class="mf-lbl">Tổng giá trị</div><div class="mf-val mono">${fV(order.totalAmount)}</div></div>
+      <div class="mf"><div class="mf-lbl">Số dòng hàng</div><div class="mf-val">${Number(order.itemCount || 0).toLocaleString('vi-VN')}</div></div>
+      <div class="mf"><div class="mf-lbl">NCC</div><div class="mf-val">${supplierLinesHTML_(order.suppliers || [])}</div></div>
+    </div>
+    <div style="font-size:11px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:8px">Chi tiết mặt hàng</div>
+    <div class="detail-table-wrap">
+      <table class="detail-table">
+        <thead><tr>
+          <th style="text-align:right">#</th>
+          <th>Tên hàng</th>
+          <th>Mã hàng</th>
+          <th style="text-align:right">SL</th>
+          <th>ĐVT</th>
+          <th style="text-align:right">Đơn giá</th>
+          <th>VAT</th>
+          <th style="text-align:right">Tổng tiền</th>
+          <th>Tiến trình</th>
+          <th>NCC</th>
+          <th>Ngày nhận</th>
+          <th>Thanh toán</th>
+          <th>Nhập kho</th>
+          <th>Ghi chú</th>
+        </tr></thead>
+        <tbody>${lineRows || `<tr><td colspan="14"><div class="empty"><div class="empty-title">Không có dòng hàng</div></div></td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>`;
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function reloadOrders() {
+  document.getElementById('orders-body').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text3)">Đang tải...</td></tr>';
+  if (typeof google !== 'undefined' && google.script) {
+    google.script.run
+      .withSuccessHandler(r => {
+        if (r && r.success) {
+          APP.orders = (r.data.orders || []).map(mapOrder);
+          APP.orderLines = (r.data.orderLines || []).map(mapOrderLine);
+          APP.canViewAllOrders = !!r.data.canViewAll;
+          APP.orderDebug = r.data.debug || null;
+          hydrateOrdersFromItems();
+          document.getElementById('cnt-orders').textContent = APP.orders.length;
+          buildOrderStatusFilter();
+          renderOrders();
+          showToast('Đã tải lại đơn hàng','success');
+        } else { showToast((r && r.message) || 'Lỗi tải đơn hàng','error'); renderOrders(); }
+      })
+      .withFailureHandler(() => { showToast('Lỗi tải đơn hàng','error'); renderOrders(); })
+      .catalogGetMyOrders();
+  } else {
+    const mock = MOCK_ORDERS();
+    setTimeout(() => {
+      APP.orders = mock.orders.map(mapOrder);
+      APP.orderLines = mock.orderLines.map(mapOrderLine);
+      document.getElementById('cnt-orders').textContent = APP.orders.length;
+      buildOrderStatusFilter();
+      renderOrders();
+    }, 300);
+  }
+}
+
+function renderSuppliers() {
+  const q    = (document.getElementById('f-sup')?.value||'').toLowerCase();
+  const grid = document.getElementById('sup-grid');
+  const list = Object.values(APP.suppliers)
+    .filter(s => !q || s.name.toLowerCase().includes(q))
+    .sort((a,b) => b.items.length - a.items.length);
+  if (!list.length) {
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-icon">🏢</div><div class="empty-title">Không tìm thấy nhà cung ứng</div></div>`;
+    return;
+  }
+  grid.innerHTML = list.map((s,idx) => {
+    const ini = s.name.split(/\s+/).slice(-2).map(w=>w[0]||'').join('').toUpperCase() || s.name.charAt(0)||'?';
+    const cats = [...s.cats];
+    const rows = s.items.slice(0,30).map(it => {
+      const ico = ICONS[it.loaiHH]||'📦';
+      const th  = it.imageUrl
+        ? `<div class="sp-thumb"><img src="${h(it.imageUrl)}" alt="" onerror="this.parentNode.textContent='${ico}'"></div>`
+        : `<div class="sp-thumb">${ico}</div>`;
+      return `<div class="sp-row">${th}
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(it.tenHang)}</div>
+          <div style="font-size:11px;color:var(--text3)">${h(it.loaiHH)} · ${fV(it.donGia)}${it.dvt?' / '+it.dvt:''}</div>
+        </div>
+        ${it.soPR?`<span style="font-size:10.5px;font-family:var(--mono);color:var(--text3);flex-shrink:0">${h(it.soPR)}</span>`:''}
+      </div>`;
+    }).join('');
+    return `<div class="sup-card" onclick="toggleSup(${idx})">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="sup-av">${ini}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:800;color:var(--text)">${h(s.name)}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">${s.items.length} sản phẩm · ${cats.length} nhóm</div>
+        </div>
+        <span style="color:var(--text3);font-size:20px;transition:transform .2s" id="sa-${idx}">&#9660;</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px">
+        ${cats.map(c=>`<span class="tag t-blue">${ICONS[c]||'📦'} ${h(c)}</span>`).join('')}
+      </div>
+      <div class="sup-expand" id="se-${idx}">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px">Danh sách mặt hàng</div>
+        ${rows}
+        ${s.items.length>30?`<div style="font-size:12px;color:var(--text3);text-align:center;padding:8px">... và ${s.items.length-30} mặt hàng khác</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleSup(idx) {
+  const ex=document.getElementById('se-'+idx), ar=document.getElementById('sa-'+idx);
+  const open = ex.classList.toggle('open');
+  if (ar) ar.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+/* ═══════════════════════════════════════════
+   PAGE NAVIGATION
+═══════════════════════════════════════════ */
+function showPage(p) {
+  ['products','orders'].forEach(pg => {
+    const el=document.getElementById('page-'+pg); if(el) el.style.display = p===pg?'':'none';
+    const nb=document.getElementById('nav-'+pg);  if(nb) nb.classList.toggle('active', p===pg);
+  });
+  const T={products:'Hàng hóa',orders:'Đơn của tôi'};
+  const P={products:'Hàng hóa theo quyền truy cập',orders:'Tracking đơn hàng'};
+  document.getElementById('topbar-title').textContent = T[p]||p;
+  document.getElementById('topbar-path').textContent  = P[p]||p;
+  if (p === 'orders') renderOrders();
+  if (p === 'products') applyFilters();
+  if (window.innerWidth<=768) document.getElementById('sb').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════ */
+function h(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function H(s) { return h(s); }
+function fV(n) { if(!n && n!==0) return '—'; return Number(n).toLocaleString('vi-VN')+' ₫'; }
+function fDate(d) {
+  if (!d) return '—';
+  try { const dt = d instanceof Date ? d : new Date(d); if(isNaN(dt)) return String(d); return dt.toLocaleDateString('vi-VN'); }
+  catch(e) { return String(d); }
+}
+function showToast(msg, type='info') {
+  const w=document.getElementById('toast-wrap'), el=document.createElement('div');
+  el.className=`toast ${type}`; el.textContent=msg; w.appendChild(el);
+  setTimeout(() => { el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),300); }, 3000);
+}
+
+/* Mobile table labels: readable cards for dynamically rendered tables. */
+(function(){
+  var mq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : null;
+  var scheduled = false;
+
+  function cleanLabel(text) {
+    return String(text || '').replace(/\s+/g, ' ').replace(/[▲▼]/g, '').trim();
+  }
+  function enhanceTable(table) {
+    if (!table || !table.querySelector('thead th') || !table.querySelector('tbody tr')) return;
+    var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function(th) {
+      return cleanLabel(th.textContent);
+    });
+    if (!heads.length) return;
+    table.classList.add('mobile-card-table');
+    Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function(row) {
+      Array.prototype.forEach.call(row.children, function(cell, index) {
+        if (cell.tagName !== 'TD' && cell.tagName !== 'TH') return;
+        cell.setAttribute('data-label', Number(cell.getAttribute('colspan') || 1) > 1 ? '' : (heads[index] || ''));
+      });
+    });
+  }
+  function enhanceAllTables() {
+    if (mq && !mq.matches) return;
+    document.querySelectorAll('table').forEach(enhanceTable);
+  }
+  function scheduleEnhance() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function() {
+      scheduled = false;
+      enhanceAllTables();
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    enhanceAllTables();
+    if (window.MutationObserver) {
+      new MutationObserver(scheduleEnhance).observe(document.body, { childList:true, subtree:true });
+    }
+  });
+  if (mq && mq.addEventListener) mq.addEventListener('change', scheduleEnhance);
+})();
+
+/* ═══════════════════════════════════════════
+   MOCK DATA (local/dev fallback)
+═══════════════════════════════════════════ */
+function MOCK_ITEMS() { return [
+  {rowIndex:1,LOAI_HH:'In ấn',TEN_HANG:'Standee quảng cáo 80x180cm',TEN_DU_AN:'Gaming Festival Q3 2024',MO_TA_NGAN:'In khổ lớn 2 mặt vải bạt cao cấp, khung inox mạ bạc bền chắc. Phù hợp trưng bày sự kiện ngoài trời.',SO_LUONG:20,DON_GIA:320000,DVT:'cái',NCC:'Công ty TNHH In Ấn Minh Phát',SO_PR:'PR-2024-001',MA_HANG:'INA-001',NAM_SX:'15/03/2024'},
+  {rowIndex:2,LOAI_HH:'Bao bì',TEN_HANG:'Túi giấy kraft in logo',TEN_DU_AN:'Brand Kit 2024',MO_TA_NGAN:'Túi giấy tái chế kraft 150gsm, quai vải cotton, in offset 4 màu, phủ UV cục bộ.',SO_LUONG:500,DON_GIA:8500,DVT:'cái',NCC:'Vina Packaging Co., Ltd',SO_PR:'PR-2024-002',MA_HANG:'BAO-001',NAM_SX:'20/04/2024'},
+  {rowIndex:3,LOAI_HH:'Quà tặng',TEN_HANG:'Bình nước inox 500ml laser logo',TEN_DU_AN:'Team Building 2024',MO_TA_NGAN:'Inox 304 cao cấp, giữ nhiệt 8h, giữ lạnh 12h, laser logo tùy chỉnh sắc nét.',SO_LUONG:150,DON_GIA:185000,DVT:'cái',NCC:'Tech Gear Vietnam',SO_PR:'PR-2024-003',MA_HANG:'QUA-001',NAM_SX:'01/06/2024'},
+  {rowIndex:4,LOAI_HH:'POSM / Trưng bày',TEN_HANG:'Backdrop vải sublimation 3x2m',TEN_DU_AN:'Garena Fan Fest 2024',MO_TA_NGAN:'Vải dày 180g/m², in nhiệt thăng hoa không nhòe, màu sắc sống động, độ bền cao.',SO_LUONG:5,DON_GIA:850000,DVT:'cái',NCC:'Công ty TNHH In Ấn Minh Phát',SO_PR:'PR-2024-004',MA_HANG:'POS-001',NAM_SX:'10/07/2024'},
+  {rowIndex:5,LOAI_HH:'Thiết bị điện tử',TEN_HANG:'Bàn phím cơ gaming Redragon K552',TEN_DU_AN:'Office Upgrade Q4',MO_TA_NGAN:'Switch Outemu Blue, RGB backlight, NKRO, compact TKL layout, build chắc chắn.',SO_LUONG:30,DON_GIA:750000,DVT:'cái',NCC:'Tech Gear Vietnam',SO_PR:'PR-2024-005',MA_HANG:'ELE-001',NAM_SX:'05/09/2024'},
+  {rowIndex:6,LOAI_HH:'Dịch vụ sự kiện',TEN_HANG:'MC song ngữ Anh-Việt (1 ngày)',TEN_DU_AN:'Garena Creators Day',MO_TA_NGAN:'MC chuyên nghiệp tech/gaming event, kinh nghiệm 5+ năm, song ngữ Anh-Việt lưu loát.',SO_LUONG:1,DON_GIA:3500000,DVT:'buổi',NCC:'Công ty Sự kiện Galaxy Event',SO_PR:'PR-2024-006',MA_HANG:'DV-001',NAM_SX:'20/10/2024'},
+  {rowIndex:7,LOAI_HH:'May mặc',TEN_HANG:'Áo polo Garena thêu logo',TEN_DU_AN:'Staff Uniform 2024',MO_TA_NGAN:'Vải CVC 65/35 cao cấp, thêu logo ngực phải và tay áo, màu navy/trắng.',SO_LUONG:200,DON_GIA:145000,DVT:'cái',NCC:'May Mặc Đồng Phục Việt',SO_PR:'PR-2024-007',MA_HANG:'MAY-001',NAM_SX:'30/08/2024'},
+  {rowIndex:8,LOAI_HH:'Vật phẩm',TEN_HANG:'Notebook bìa cứng A5 in logo',TEN_DU_AN:'Stationery Kit Q3',MO_TA_NGAN:'Bìa cứng 400gsm in 4 màu, ruột giấy 100 trang 80gsm, bookmark ribbon.',SO_LUONG:300,DON_GIA:35000,DVT:'quyển',NCC:'Vina Packaging Co., Ltd',SO_PR:'PR-2024-008',MA_HANG:'VAT-001',NAM_SX:'12/07/2024'},
+]; }
+function MOCK_WH() { return [
+  // Headers thực tế: MHH | KHO | TEAM | TEN_HANG | DVT | SO_LUONG_NHAP | SO_LUONG_XUAT | SO_LUONG_TON | DON_GIA | THUE_SUAT | TONG_TIEN | SO_PR | NCC | BIN | PM
+  {MHH:'INA-001',KHO:'HCM',TEAM:'FCM',TEN_HANG:'Standee quảng cáo 80x180cm',DVT:'Cái',SO_LUONG_NHAP:20,SO_LUONG_XUAT:17,SO_LUONG_TON:3,DON_GIA:320000,THUE_SUAT:'8%',TONG_TIEN:6400000,SO_PR:'VHB-PR-38543',NCC:'Công ty TNHH In Ấn Minh Phát',BIN:'Kho 1',PM:'An Anh Vũ'},
+  {MHH:'BAO-001',KHO:'HCM',TEAM:'FCO',TEN_HANG:'Túi giấy kraft in logo',DVT:'Cái',SO_LUONG_NHAP:500,SO_LUONG_XUAT:415,SO_LUONG_TON:85,DON_GIA:8500,THUE_SUAT:'8%',TONG_TIEN:4250000,SO_PR:'VHB-PR-38627',NCC:'Vina Packaging Co., Ltd',BIN:'Kho 1',PM:'Lê Đức Anh'},
+  {MHH:'QUA-001',KHO:'HCM',TEAM:'FCM',TEN_HANG:'Bình nước inox 500ml',DVT:'Cái',SO_LUONG_NHAP:150,SO_LUONG_XUAT:150,SO_LUONG_TON:0,DON_GIA:185000,THUE_SUAT:'8%',TONG_TIEN:27750000,SO_PR:'VHB-PR-38740',NCC:'Tech Gear Vietnam',BIN:'Kho 1',PM:'An Anh Vũ'},
+  {MHH:'POS-001',KHO:'HCM',TEAM:'FFI',TEN_HANG:'Backdrop vải sublimation 3x2m',DVT:'Cái',SO_LUONG_NHAP:5,SO_LUONG_XUAT:3,SO_LUONG_TON:2,DON_GIA:850000,THUE_SUAT:'8%',TONG_TIEN:4250000,SO_PR:'VHB-PR-38635',NCC:'Công ty TNHH In Ấn Minh Phát',BIN:'Kho 2',PM:'An Anh Vũ'},
+  {MHH:'ELE-001',KHO:'HCM',TEAM:'FCO',TEN_HANG:'Bàn phím cơ gaming Redragon K552',DVT:'Cái',SO_LUONG_NHAP:30,SO_LUONG_XUAT:18,SO_LUONG_TON:12,DON_GIA:750000,THUE_SUAT:'10%',TONG_TIEN:22500000,SO_PR:'VHB-PR-38502',NCC:'Tech Gear Vietnam',BIN:'Kho 1',PM:'Trần Minh Khôi'},
+  {MHH:'MAY-001',KHO:'HCM',TEAM:'FFI',TEN_HANG:'Áo polo Garena thêu logo',DVT:'Cái',SO_LUONG_NHAP:200,SO_LUONG_XUAT:152,SO_LUONG_TON:48,DON_GIA:145000,THUE_SUAT:'8%',TONG_TIEN:29000000,SO_PR:'VHB-PR-38437',NCC:'May Mặc Đồng Phục Việt',BIN:'Kho 1',PM:'An Anh Vũ'},
+  {MHH:'VAT-001',KHO:'HCM',TEAM:'FCM',TEN_HANG:'Notebook bìa cứng A5 in logo',DVT:'Quyển',SO_LUONG_NHAP:300,SO_LUONG_XUAT:293,SO_LUONG_TON:7,DON_GIA:35000,THUE_SUAT:'8%',TONG_TIEN:10500000,SO_PR:'VHB-PR-38628',NCC:'Vina Packaging Co., Ltd',BIN:'Kho 2',PM:'Lê Đức Anh'},
+  {MHH:'DV-001',KHO:'HCM',TEAM:'FCO',TEN_HANG:'MC song ngữ Anh-Việt 1 ngày',DVT:'Buổi',SO_LUONG_NHAP:1,SO_LUONG_XUAT:1,SO_LUONG_TON:0,DON_GIA:3500000,THUE_SUAT:'10%',TONG_TIEN:3500000,SO_PR:'VHB-PR-38596',NCC:'Công ty Sự kiện Galaxy Event',BIN:'',PM:'Nhan Phước Quang'},
+]; }
+function MOCK_ORDERS() {
+  const orderLines = [
+    {rowIndex:101,orderId:'DH-2026-001',maDh:'DH-2026-001',email:'demo@garena.vn',requester:'demo',team:'FCM',project:'Gaming Festival 2026',loaiHH:'In ấn',tenHang:'Standee quảng cáo 80x180cm',maHang:'INA-001',dvt:'cái',soLuong:20,donGia:320000,vat:'8%',tongTien:6400000,soPr:'PR-2026-001',ncc:'Công ty TNHH In Ấn Minh Phát',ngayYc:'02/06/2026',ngayYcSort:new Date(2026,5,2).getTime(),ngayNhan:'15/06/2026',ngayNhanSort:new Date(2026,5,15).getTime(),tienTrinh:'Đã đặt hàng',nhapKho:'Chưa nhập',thoiHanTt:'30 ngày',imageUrl:''},
+    {rowIndex:102,orderId:'DH-2026-002',maDh:'DH-2026-002',email:'demo@garena.vn',requester:'demo',team:'FCO',project:'Office Upgrade',loaiHH:'Thiết bị điện tử',tenHang:'Bàn phím cơ gaming Redragon K552',maHang:'ELE-001',dvt:'cái',soLuong:30,donGia:750000,vat:'10%',tongTien:22500000,soPr:'PR-2026-002',ncc:'Tech Gear Vietnam',ngayYc:'28/05/2026',ngayYcSort:new Date(2026,4,28).getTime(),ngayNhan:'05/06/2026',ngayNhanSort:new Date(2026,5,5).getTime(),tienTrinh:'Đã nhận hàng',nhapKho:'Đã nhập',thoiHanTt:'15 ngày',imageUrl:''}
+  ];
+  const map = {};
+  orderLines.forEach(l => {
+    const id = l.orderId;
+    if (!map[id]) map[id] = {id:id,maDh:l.maDh,soPr:l.soPr,email:l.email,requester:l.requester,team:l.team,project:l.project,status:l.tienTrinh,ngayYc:l.ngayYc,ngayYcSort:l.ngayYcSort,ngayNhan:l.ngayNhan,ngayNhanSort:l.ngayNhanSort,itemCount:0,totalQty:0,totalAmount:0,suppliers:[],lineRows:[]};
+    map[id].itemCount += 1;
+    map[id].totalQty += Number(l.soLuong || 0);
+    map[id].totalAmount += Number(l.tongTien || 0);
+    map[id].lineRows.push(l.rowIndex);
+    if (l.ncc && !map[id].suppliers.includes(l.ncc)) map[id].suppliers.push(l.ncc);
+  });
+  const orders = Object.values(map);
+  return { orders, orderLines, stats:{ totalOrders:orders.length, totalLines:orderLines.length, totalAmount:orders.reduce((a,o) => a + o.totalAmount, 0), statusCounts:{} } };
+}
+</script>
+</body>
+</html>

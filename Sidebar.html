@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Mã hàng & Nhập kho</title>
+  <style>
+    :root{
+      --bg:#0f141c; --panel:#18202b; --text:#e6edf3; --muted:#b9c2cf; --border:#2a3a52;
+      --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --btn:#1f2937; --accent:#3d82ff;
+    }
+    html,body{height:100%}
+    body{margin:0; font:13px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text)}
+    .wrap{padding:14px}
+    .card{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px}
+    h2{margin:0 0 10px 0; font-size:14px}
+    table{width:100%; border-collapse:separate; border-spacing:0 8px}
+    th,td{text-align:left; padding:6px}
+    thead th{color:var(--muted); font-size:12px}
+    tbody tr{background:#101827; border:1px solid var(--border)}
+    tbody td:first-child{border-top-left-radius:8px;border-bottom-left-radius:8px}
+    tbody td:last-child{border-top-right-radius:8px;border-bottom-right-radius:8px}
+    .row{display:flex; gap:8px; flex-wrap:wrap}
+    .btn{display:inline-flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:var(--btn); color:#fff; border:1px solid var(--border); cursor:pointer}
+    .btn.primary{background:linear-gradient(180deg,var(--accent),#1d4ed8); border:none}
+    .btn.warn{background:#3a2a0d}
+    .btn:disabled{opacity:.6; cursor:not-allowed}
+    .muted{color:var(--muted)}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+    .toast{position:fixed; left:12px; bottom:12px; background:#0b1220; border:1px solid var(--border); color:#fff; padding:10px 12px; border-radius:10px; box-shadow:0 10px 20px rgba(0,0,0,.35); display:none}
+    .kv{display:grid; grid-template-columns: 130px 1fr; gap:6px 8px}
+    .kv div:nth-child(odd){color:var(--muted)}
+    .small{font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h2>Dòng đang chọn</h2>
+      <div id="rowInfo" class="kv small">
+        <div>Hàng:</div><div class="muted">—</div>
+        <div>TEAM:</div><div class="muted">—</div>
+        <div>LOAI_HH:</div><div class="muted">—</div>
+        <div>MA_HANG:</div><div class="muted mono">—</div>
+      </div>
+      <div style="margin-top:10px" class="row">
+      <div style="margin-top:10px" class="row">
+        <button id="btnRefresh" class="btn">🔄 Làm mới</button>
+        <button id="btnCreate" class="btn primary">🔢 Tạo mã &amp; chuyển kho</button>
+        <button id="btnHandover" class="btn warn">🤝 Đã bàn giao</button>
+      </div>
+      <div class="muted small" style="margin-top:8px">Mẹo: chọn vào cột <span class="mono">MA_HANG</span> của dòng muốn xử lý rồi thao tác.</div>
+    </div>
+
+    <div class="card">
+      <h2>Xem nhanh dữ liệu dòng</h2>
+      <div class="small muted" style="margin-bottom:6px">Các cột chính sẽ hiển thị nếu tồn tại.</div>
+      <table>
+        <thead><tr><th>Tên cột</th><th>Giá trị</th></tr></thead>
+        <tbody id="dataBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card small muted">
+      <div>File đích: <span id="cfgTarget" class="mono"></span></div>
+      <div>Sheet đích: <span id="cfgSheet" class="mono"></span></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let lastTS = 0; // theo dõi thay đổi selection qua polling nhẹ
+
+    function showToast(msg){
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(()=> el.style.display = 'none', 2600);
+    }
+
+    function renderRow(res){
+      const info = document.getElementById('rowInfo');
+      const body = document.getElementById('dataBody');
+      body.innerHTML = '';
+      if(!res || !res.success){
+        info.innerHTML = '<div>Hàng:</div><div class="muted">—</div><div>TEAM:</div><div class="muted">—</div><div>LOAI_HH:</div><div class="muted">—</div><div>MA_HANG:</div><div class="muted mono">—</div>';
+        if(res && res.message) showToast('❌ ' + res.message);
+        return;
+      }
+      const row = res.data.row;
+      window.__lastActiveRow = row;
+      const d = res.data.rowData || {};
+
+      info.innerHTML =
+        '<div>Hàng:</div><div>'+ row +'</div>'+
+        '<div>TEAM:</div><div>'+ (d.TEAM ?? '—') +'</div>'+
+        '<div>LOAI/TÊN:</div><div>'+ (d.LOAI_HH ?? d.TEN_HANG ?? '—') +'</div>'+
+        '<div>MA_HANG:</div><div class="mono">'+ (d.MA_HANG ?? '—') +'</div>';
+
+      const keys = ['THIET_KE','GHI_CHU','SO_LUONG','DON_GIA','VAT','TIEN_THUE','THANH_TIEN','TONG_TIEN','DVT','SO_PR','NCC','MASTER_CONTRACT','PM','QDNB_TBKM','MA_HANG'];
+      keys.forEach(k=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="mono small">${k}</td><td>${d[k] ?? ''}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    function refresh(){
+      google.script.run.withSuccessHandler(renderRow).getActiveRowData();
+    }
+
+    function pollSelection(){
+      google.script.run.withSuccessHandler(cfg=>{
+        if(!cfg || !cfg.success) return;
+        // Dùng Cache/UserProps trong server; ở client chỉ việc gọi getActiveRowData định kỳ
+        google.script.run.withSuccessHandler(res=>{
+          // hạ tần suất: chỉ render khi có thay đổi nội dung hoặc mỗi 2s
+          renderRow(res);
+        }).getActiveRowData();
+      }).getConfig();
+    }
+
+    // Nút làm mới: giữ nguyên
+document.getElementById('btnRefresh').addEventListener('click', refresh);
+
+// Nút Tạo mã & chuyển kho: chạy createItemCode xong sẽ tự động pushToWarehouse
+document.getElementById('btnCreate').addEventListener('click', () => {
+  showToast('⏳ Đang tạo mã…');
+
+  // 1) Tạo mã
+  google.script.run
+    .withFailureHandler(err => {
+      showToast('❌ Lỗi khi tạo mã: ' + (err && err.message ? err.message : err));
+      refresh();
+    })
+    .withSuccessHandler(() => {
+      // 2) Nếu tạo mã ok thì tiếp tục đẩy sang HANG_NHAP
+      showToast('⏳ Đang chuyển sang HANG_NHAP…');
+      google.script.run
+        .withFailureHandler(err2 => {
+          showToast('⚠️ Đã tạo mã nhưng lỗi khi chuyển kho: ' + (err2 && err2.message ? err2.message : err2));
+          refresh();
+        })
+        .withSuccessHandler(() => {
+          showToast('✅ Đã tạo mã & chuyển sang HANG_NHAP');
+          refresh();
+        })
+        .pushToWarehouse();
+    })
+    .createItemCode();
+});
+document.getElementById('btnHandover').addEventListener('click', () => {
+  showToast('⏳ Đang ghi nhận bàn giao…');
+
+  google.script.run
+    .withFailureHandler(err => {
+      showToast('❌ Lỗi khi ghi nhận bàn giao: ' + (err && err.message ? err.message : err));
+      refresh();
+    })
+    .withSuccessHandler(res => {
+      if (!res || !res.success) {
+        showToast('❌ ' + ((res && res.message) || 'Không ghi nhận được bàn giao'));
+        refresh();
+        return;
+      }
+      showToast('✅ Đã ghi nhận bàn giao');
+      refresh();
+    })
+    .procureMarkHandoverByRow({
+      rowIndex: (window.__lastActiveRow || 0) || undefined
+    });
+});
+document.getElementById('btnHandover').addEventListener('click', () => {
+  showToast('⏳ Đang ghi nhận bàn giao…');
+
+  google.script.run
+    .withFailureHandler(err => {
+      showToast('❌ Lỗi khi ghi nhận bàn giao: ' + (err && err.message ? err.message : err));
+      refresh();
+    })
+    .withSuccessHandler(res => {
+      if (!res || !res.success) {
+        showToast('❌ ' + ((res && res.message) || 'Không ghi nhận được bàn giao'));
+        refresh();
+        return;
+      }
+      showToast('✅ Đã ghi nhận bàn giao');
+      refresh();
+    })
+    .procureMarkHandoverByRow({
+      rowIndex: (window.__lastActiveRow || 0) || undefined
+    });
+});
+    // Hiển thị config đích
+    google.script.run.withSuccessHandler(res=>{
+      if(res && res.success){
+        document.getElementById('cfgTarget').textContent = res.data.TARGET_FILE_ID;
+        document.getElementById('cfgSheet').textContent = res.data.TARGET_SHEET_NAME;
+      }
+    }).getConfig();
+
+    // Nạp ban đầu
+    refresh();
+    // Poll nhẹ 2s/lần để phản ứng với onSelectionChange (do server không "push" trực tiếp được)
+    setInterval(pollSelection, 2000);
+  </script>
+</body>
+</html>

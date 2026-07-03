@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top"><meta charset="utf-8">
+  <style>
+    :root{
+      --primary:#1a73e8; --info:#0ea5e9; --warn:#f59e0b;
+      --bg:#f6f9fc; --text:#0f172a; --muted:#64748b; --border:#e5e7eb;
+      --danger:#ef4444;
+    }
+    *{box-sizing:border-box} body{font-family:Inter,Arial,sans-serif;background:var(--bg);margin:0}
+    .shell{padding:16px}
+    .container{max-width:1200px;margin:0 auto}
+    .card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 14px rgba(2,6,23,.06);overflow:hidden}
+    .header{display:flex;gap:10px;align-items:center;padding:16px;border-bottom:1px solid var(--border)}
+    .title{margin:0;font-size:18px;color:var(--text);font-weight:500;flex:1}
+    .input{flex:1;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px}
+    .btn{border:0;border-radius:10px;padding:10px 14px;color:#fff;cursor:pointer;font-weight:600}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .btn-primary{background:var(--primary)} .btn-info{background:var(--info)} .btn-warn{background:var(--warn)}
+    .table-wrap{max-height:520px;overflow:auto}
+    table{width:100%;border-collapse:separate;border-spacing:0}
+    thead th{position:sticky;top:0;background:#f1f5f9;border-bottom:1px solid var(--border);
+             text-align:left;padding:10px 12px;font-size:12px;color:#0f172a;z-index:1}
+    tbody td{border-bottom:1px dashed var(--border);padding:10px 12px;font-size:13px;color:#334155;vertical-align:top}
+    tbody tr:nth-child(even){background:#fbfdff}
+    .pill{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:12px;color:#475569;background:#fff}
+    .toolbar{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap;align-items:center}
+    .muted{color:var(--muted);font-size:12px;padding:0 16px 14px}
+    .pagination{display:flex;gap:8px;align-items:center;margin-left:auto}
+    .pagebtn{border:1px solid var(--border);background:#fff;color:#0f172a;padding:8px 10px;border-radius:8px;cursor:pointer}
+    .pagebtn:disabled{opacity:.5;cursor:not-allowed}
+    .money{white-space:nowrap}
+    .total-red{color:var(--danger);font-weight:700} /* Tổng tiền tô đỏ */
+    /* overlay & toast */
+    #overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.08);z-index:9998}
+    #overlay .box{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 18px;min-width:280px}
+    #bar{height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:10px}
+    #bar>span{display:block;height:100%;width:0;background:var(--primary);transition:width .2s}
+    #toast{position:fixed;right:16px;bottom:16px;display:none;padding:10px 14px;background:#0ea5e9;color:#fff;border-radius:10px;font-size:12px;z-index:9999}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <input id="q" class="input" placeholder="Tìm mã (hỗ trợ nhiều mã, ngăn cách bằng dấu phẩy) / dự án / email...">
+        <button id="btnFind" class="btn btn-primary">Tìm</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36px"><input id="chkAll" type="checkbox"></th>
+              <th style="width:200px">Mã Đơn</th>
+              <th style="width:200px">Email</th>
+              <th style="width:250px">Tên dự án</th>
+              <th style="width:240px">Hàng hóa</th>
+              <th style="width:80px">SL</th>
+              <th style="width:120px">Đơn giá</th>
+              <th style="width:90px">VAT</th>
+              <th style="width:140px">Tổng tiền</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="toolbar">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button id="btnConfirm"  class="btn btn-primary">📬 Gửi xác nhận</button>
+          <button id="btnHandover" class="btn btn-info">📦 Gửi bàn giao</button>
+          <button id="btnSurvey"   class="btn btn-warn">⭐ Gửi đánh giá</button>
+          <button id="btnWhRemind" class="btn btn-warn">⏰ Nhắc xuất kho</button>
+          <span class="muted" id="selInfo"></span>
+        </div>
+
+        <!-- CC thêm chỉ dùng cho lần gửi hiện tại -->
+        <div style="display:flex;flex-direction:column;gap:4px;max-width:320px;margin-left:auto;margin-right:12px">
+          <label for="ccExtra" style="font-size:12px;color:var(--muted);">
+            CC thêm (tùy chọn, chỉ áp dụng cho lần gửi này)
+          </label>
+          <input id="ccExtra"
+                 type="text"
+                 placeholder="vd: abc@garena.vn, xyz@garena.vn"
+                 style="border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px;min-width:220px;">
+        </div>
+
+        <div class="pagination">
+          <button id="prev" class="pagebtn">‹ Trước</button>
+          <span id="pageInfo" class="muted">Trang 1/1</span>
+          <button id="next" class="pagebtn">Sau ›</button>
+        </div>
+      </div>
+
+      <div class="muted" id="count">0 mục</div>
+    </div>
+  </div>
+</div>
+
+<!-- overlay & toast -->
+<div id="overlay"><div class="box">
+  <div id="ovText">Đang xử lý…</div>
+  <div id="bar"><span id="barFill"></span></div>
+</div></div>
+<div id="toast"></div>
+
+<script>
+  // ===== State =====
+  let ALL=[], VIEW=[], selected=new Set();
+  let page=1, pageSize=15, totalPages=1;
+
+  // ===== Helpers =====
+  const $=s=>document.querySelector(s);
+  const $$=s=>document.querySelectorAll(s);
+  function toast(msg, ok=true){ const t=$('#toast'); t.style.background=ok?'#0ea5e9':'#ef4444'; t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2200); }
+  function overlay(on,text,percent){
+    $('#overlay').style.display = on?'flex':'none';
+    if (text!=null) $('#ovText').textContent = text;
+    if (percent!=null) $('#barFill').style.width = percent+'%';
+  }
+  const esc = s => String(s||'').replace(/[&<>"]/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m]));
+  const norm = s => String(s||'').toLowerCase().replace(/\s+/g,'').replace(/[–—]/g,'-');
+
+  function fmtMoney(x){
+    if (x === '' || x === null || x === undefined) return '—';
+    if (typeof x === 'string' && x.trim() === '') return '—';
+    const n = Number(x);
+    if (isNaN(n)) return esc(String(x));
+    return n.toLocaleString('vi-VN');
+  }
+
+  // Lấy CC thêm từ ô input
+  function getExtraCc() {
+    const el = document.getElementById('ccExtra');
+    return el ? el.value.trim() : "";
+  }
+
+  // ===== Render =====
+  function computePages(){ totalPages = Math.max(1, Math.ceil(VIEW.length / pageSize)); page = Math.min(page, totalPages); }
+  function pageSlice(){ const i=(page-1)*pageSize; return VIEW.slice(i, i+pageSize); }
+  function render(){
+    computePages();
+    const rows = pageSlice();
+    const tb = $('#tbody');
+    tb.innerHTML = rows.map(r=>`
+      <tr>
+        <td><input type="checkbox" data-ma="${esc(r.ma)}" ${selected.has(r.ma)?'checked':''}></td>
+        <td><span class="pill">${esc(r.ma)}</span></td>
+        <td>${esc(r.email||'')}</td>
+        <td>${esc(r.duAn||'')}</td>
+        <td>${esc(r.hangMuc||'')}</td>
+        <td class="money">${esc(r.soLuong == null ? '' : String(r.soLuong))}</td>
+        <td class="money">${fmtMoney(r.donGia)}</td>
+        <td class="money">${fmtMoney(r.vat)}</td>
+        <td class="money total-red">${fmtMoney(r.tong)}</td>
+      </tr>`).join('');
+
+    tb.querySelectorAll('input[type="checkbox"]').forEach(chk=>{
+      chk.addEventListener('change',e=>{
+        const ma=e.target.getAttribute('data-ma');
+        e.target.checked?selected.add(ma):selected.delete(ma);
+        $('#selInfo').textContent = selected.size ? `Đã chọn ${selected.size}` : '';
+      });
+    });
+
+    $('#count').textContent = `${VIEW.length} mục`;
+    $('#pageInfo').textContent = `Trang ${page}/${totalPages}`;
+    $('#prev').disabled = page<=1; $('#next').disabled = page>=totalPages;
+    $('#selInfo').textContent = selected.size ? `Đã chọn ${selected.size}` : '';
+    const allChecked = pageSlice().every(r=>selected.has(r.ma));
+    $('#chkAll').checked = allChecked && rows.length>0;
+  }
+
+  // ===== Filter =====
+  function parseTokens(raw){
+    return raw.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+  }
+  function applyFilter(){
+    const raw = ($('#q').value||'').trim();
+    if (!raw) { VIEW = ALL.slice(); page=1; render(); return; }
+
+    const tokens = parseTokens(raw);
+    if (tokens.length > 1) {
+      const toks = tokens.map(t=>norm(t));
+      VIEW = ALL.filter(r => toks.some(t => norm(r.ma).includes(t)));
+    } else {
+      const q = norm(raw);
+      VIEW = ALL.filter(r =>
+        norm(r.ma).includes(q) ||
+        norm(r.duAn).includes(q) ||
+        norm(r.hangMuc).includes(q) ||
+        norm(r.email).includes(q)
+      );
+    }
+    page=1; render();
+  }
+
+  // ===== Actions (sequential per-item) =====
+  async function runPerItem(action, maList) {
+    if (!maList.length) { toast("Chọn ít nhất 1 đơn.", false); return; }
+
+    const extraCc = getExtraCc(); // đọc CC thêm 1 lần
+
+    overlay(true, "Đang gửi…", 0);
+    let ok = 0, fail = 0, failed = [];
+    const total = maList.length;
+
+    const callOne = (ma) => new Promise((resolve) => {
+      google.script.run
+        .withSuccessHandler(() => resolve({ ok:true, ma }))
+        .withFailureHandler(err => resolve({ ok:false, ma, err: err && err.message ? err.message : String(err) }))
+        .sendActionOne(action, ma, extraCc);
+    });
+
+    for (let i=0;i<total;i++){
+      const res = await callOne(maList[i]);
+      if (res.ok) ok++; else { fail++; failed.push(res.ma); }
+      overlay(true, `Đang gửi… (${i+1}/${total})`, Math.round(((i+1)/total)*100));
+      await new Promise(r => setTimeout(r, 120));
+    }
+
+    overlay(false);
+    if (fail) toast(`OK ${ok} • Lỗi ${fail}: ${failed.join(", ")}`, false);
+    else toast(`Đã gửi ${action} cho ${ok} đơn.`);
+  }
+
+  function sendSelected(action){
+    const mas = Array.from(selected);
+    runPerItem(action, mas);
+  }
+
+  // ===== Events =====
+  $('#btnFind').addEventListener('click', applyFilter);
+  $('#q').addEventListener('keydown', e=>{ if(e.key==='Enter') applyFilter(); });
+  $('#chkAll').addEventListener('change', e=>{
+    const checked = e.target.checked;
+    pageSlice().forEach(r => { if (checked) selected.add(r.ma); else selected.delete(r.ma); });
+    render();
+  });
+  $('#prev').addEventListener('click', ()=>{ if(page>1){ page--; render(); }});
+  $('#next').addEventListener('click', ()=>{ if(page<totalPages){ page++; render(); }});
+  $('#btnConfirm').addEventListener('click',  ()=>sendSelected('confirm'));
+  $('#btnHandover').addEventListener('click', ()=>sendSelected('handover'));
+  $('#btnSurvey').addEventListener('click',   ()=>sendSelected('survey'));
+  $('#btnWhRemind').addEventListener('click', ()=>sendSelected('wh_remind'));
+
+  // ===== Init =====
+  overlay(true, "Đang tải dữ liệu…", 10);
+  google.script.run.withSuccessHandler(res=>{
+    ALL = (res && res.rows) ? res.rows : []; VIEW = ALL.slice();
+    overlay(false); render();
+  }).withFailureHandler(err=>{
+    overlay(false); toast("Không tải được dữ liệu: "+err.message, false);
+  }).listOrders();
+</script>
+</body>
+</html>
